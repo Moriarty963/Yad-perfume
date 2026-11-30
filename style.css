@@ -3118,6 +3118,34 @@ body[data-page="cart"][data-checkout-step="details"] .drawer-bottom{
 body[data-page="favorites"] #catalog .catalog-quick-audiences {
  display: none;
 }
+#catalog .catalog-results-bar {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ flex-wrap: wrap;
+ gap: 0 12px;
+ margin-bottom: 8px;
+}
+#catalog .catalog-results-bar .catalog-count {
+ margin: 0;
+}
+#catalog .catalog-results-bar a {
+ display: inline-flex;
+ align-items: center;
+ gap: 7px;
+ min-height: 44px;
+ color: var(--yad-ink);
+ font-size: 12px;
+ font-weight: 650;
+}
+#catalog .catalog-results-bar a:hover {
+ text-decoration: underline;
+ text-underline-offset: 3px;
+}
+body[data-page="favorites"] #catalog .catalog-results-bar a {
+ display: none;
+}
+
 #catalog .catalog-empty {
  grid-column: 1 / -1;
  padding: clamp(25px,5vw,54px) 18px;
@@ -3279,4 +3307,183 @@ body[data-page="cart"] .checkout-review summary::after {
 body[data-page="cart"] .checkout-review[open] summary::after {
  transform: rotate(225deg);
  margin-top: 4px;
+}
+
+/* Gift set builder */
+.yad-gift-info h1 em {
+ display: block;
+}
+.gift-slot-list {
+ display: grid;
+ gap: 8px;
+ margin: 0;
+ padding: 0;
+ list-style: none;
+}
+.gift-slot-list li {
+ display: flex;
+ gap: 6px;
+ min-width: 0;
+}
+.gift-slot,
+.gift-slot-remove,
+.gift-scent-dialog-content button {
+ background: #faf9f6;
+ border: 1px solid var(--yad-border);
+ color: var(--yad-ink);
+ border-radius: 8px;
+ min-height: 44px;
+}
+.gift-slot {
+ flex: 1;
+ display: flex;
+ align-items: center;
+ gap: 10px;
+ min-width: 0;
+ padding: 7px 10px;
+ text-align: left;
+}
+.gift-slot-index {
+ flex: none;
+ display: grid;
+ place-items: center;
+ width: 23px;
+ height: 23px;
+ border: 1px solid var(--yad-border);
+ border-radius: 50%;
+ font-size: 11px;
+}
+.gift-slot-name {
+ flex: 1;
+ overflow-wrap: anywhere;
+ font-weight: 650;
+ font-size: 13px;
+}
+.gift-slot-action {
+ color: #64594c;
+ font-size: 12px;
+}
+.gift-slot-remove,
+.gift-scent-dialog-header button {
+ width: 44px;
+ flex: none;
+ padding: 0;
+ font-size: 21px;
+ line-height: 1;
+}
+.gift-slot-remove[hidden],
+.gift-scent-dialog:not([open]) {
+ display: none;
+}
+body:has(.gift-scent-dialog[open]) {
+ overflow: hidden;
+}
+.gift-scent-dialog {
+ width: min(540px, calc(100% - 24px));
+ max-width: none;
+ max-height: min(660px, 82dvh);
+ padding: 0;
+ overflow: hidden;
+ border: 1px solid var(--yad-border);
+ border-radius: 16px;
+ background: var(--yad-paper);
+ color: var(--yad-ink);
+}
+.gift-scent-dialog::backdrop {
+ background: #262d257d;
+}
+.gift-scent-dialog-content {
+ display: flex;
+ flex-direction: column;
+ gap: 11px;
+ max-height: inherit;
+ padding: clamp(13px,3vw,22px);
+}
+.gift-scent-dialog-header {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 12px;
+}
+.gift-scent-dialog-header h2 {
+ margin: 0;
+ font-size: clamp(21px,4.5vw,29px);
+}
+#giftScentSearch {
+ min-height: 48px;
+ width: 100%;
+ padding: 8px 12px;
+ color: var(--yad-ink);
+ background: #fff;
+ border: 1px solid var(--yad-border);
+ border-radius: 8px;
+ font-size: 16px;
+}
+.gift-scent-count {
+ margin: 0;
+ color: #64594c;
+ font-size: 12px;
+}
+.gift-scent-results {
+ display: flex;
+ flex-direction: column;
+ gap: 5px;
+ min-height: 0;
+ margin: 0;
+ padding: 2px 3px 3px;
+ overflow: auto;
+ overscroll-behavior: contain;
+ list-style: none;
+}
+.gift-scent-results button {
+ display: grid;
+ gap: 2px;
+ width: 100%;
+ min-height: 48px;
+ padding: 8px 11px;
+ text-align: left;
+}
+.gift-scent-results button[aria-pressed="true"] {
+ border-color: #867665;
+ background: #eee7dc;
+}
+.gift-scent-results button span {
+ color: #64594c;
+ font-size: 12px;
+}
+.gift-slot:hover,
+.gift-slot-remove:hover,
+.gift-scent-dialog-content button:hover {
+ border-color: #867665;
+}
+.gift-slot:focus-visible,
+.gift-slot-remove:focus-visible,
+.gift-scent-dialog-content :is(button,input):focus-visible {
+ outline: 2px solid #78654f;
+ outline-offset: 1px;
+}
+@media(max-width:760px) {
+ .yad-gift-breadcrumb {
+  margin-bottom: 12px;
+ }
+ .yad-gift-layout {
+  gap: 12px;
+ }
+ .yad-gift-stage img {
+  height: clamp(165px, 45vw, 240px);
+  object-position: center 57%;
+ }
+ .yad-gift-photo-note {
+  padding-block: 5px;
+ }
+ .yad-gift-info h1 {
+  font-size: clamp(30px, 7.6vw, 37px);
+ }
+ .yad-gift-lead {
+  margin-bottom: 12px;
+ }
+ .gift-scent-dialog {
+  margin: max(18px, env(safe-area-inset-top)) auto auto;
+  max-height: min(530px,67dvh);
+ }
 }
