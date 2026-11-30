@@ -42,7 +42,7 @@ const $=id=>document.getElementById(id);
 /* YAD Gift Set: three chosen fragrances at a fixed 4 900 ₽ price. */
 const giftSetPrice=4900;
 const giftSetTitle='YAD Gift Set · 3 × 20 мл';
-const giftSetPhoto='https://d2ol7oe51mr4n9.cloudfront.net/user_3FG45Orhn5vqJJg4K5Lfxp15zdo/138fb41f-bbce-429d-9d4f-75faa0380572.jpg';
+const giftSetPhoto='/assets/yad-gift-set.webp';
 function validGiftScents(scents){
  return Array.isArray(scents)&&scents.length===3&&scents.every(id=>typeof id==='string'&&fragrances.some(f=>f.id===id));
 }
@@ -64,7 +64,7 @@ function giftSetCardMarkup(){
   '<span class="yad-gift-catalog-image"><img src="'+giftSetPhoto+'" alt="Три флакона YAD 20 мл в чёрной подарочной коробке" loading="lazy" decoding="async"></span>'+
   '<span class="yad-gift-catalog-copy"><span class="editorial-kicker">YAD / GIFT COLLECTION</span>'+
   '<strong>Подарочный набор · 3 × 20 мл</strong><small>Любые три аромата на выбор в красивой коробке.</small>'+
-  '<span class="yad-gift-catalog-bottom"><b>'+rub(giftSetPrice)+'</b><em>Собрать набор ↗</em></span></span></a>';
+  '<span class="yad-gift-catalog-bottom"><b>'+rub(giftSetPrice)+'</b><em>Собрать набор →</em></span></span></a>';
 }
 let giftSetReturnPage='catalog';
 function renderGiftSetDetail(){
@@ -470,6 +470,7 @@ const catalogFilterAudienceLabels={men:'Мужские',women:'Женские',u
 const catalogFilterMoodLabels={fresh:'Свежесть и свобода',woody:'Спокойная уверенность',floral:'Мягкость и нежность',intense:'Яркое впечатление'};
 function syncCatalogFilterUI(matchCount){
  const selected=[];
+ $('catalogSearchClear').hidden=!$('search').value;
  const audience=$('audience').value,family=$('family').value;
  if(audience!=='all')selected.push(['audience',catalogFilterAudienceLabels[audience]||audience]);
  if(family!=='all')selected.push(['family',catalogFilterMoodLabels[family]||family]);
@@ -508,8 +509,10 @@ const append=renderedCatalogIds.length>0&&shownIds.length>renderedCatalogIds.len
 const toRender=append?shown.slice(renderedCatalogIds.length):shown;
 $('catalogCount').textContent=items.length===0?'Ничего не найдено':`Показано ${shown.length} из ${items.length} ароматов`;syncNoteOptions(items.length);syncCatalogFilterUI(items.length);
 const giftHighlight=$('giftCatalogHighlight');if(giftHighlight){const showGift=currentPage()==='catalog'&&!favoritesOnly&&!query&&family==='all'&&audience==='all'&&!activeScentNote&&sort==='default';giftHighlight.hidden=!showGift;if(showGift)giftHighlight.innerHTML=giftSetCardMarkup()}
-const markup=toRender.map((f,index)=>`<article class="product" data-card-detail="${f.id}"><div class="product-art scene-${f.family} " style="--glow:${f.glow}"><div class="scene-backdrop" aria-hidden="true"><i class="scene-light"></i><i class="scene-ridge ridge-one"></i><i class="scene-ridge ridge-two"></i><i class="scene-branch"></i><i class="scene-stone"></i><i class="scene-foreground"></i></div><span class="atelier-card-stamp" aria-hidden="true">YAD / ATELIER</span>${f.id==='bibliotheque'?'<span class="yad-new-fragrance-badge">НОВИНКА</span>':''}${photoMarkup(20,f.id,!append&&index<2)}<span class="atelier-card-volume" aria-label="Показанный объём">20 мл</span><span class="atelier-card-media-label" aria-label="Тип изображения">${yadMediaLabel(yadProductImage(f.id,20))}</span><div class="yad-product-bottle volume-20" aria-hidden="true"><div class="yad-cap"></div><div class="yad-collar"></div><div class="yad-glass"><div class="yad-tube"></div><div class="yad-label"><span>YAD PERFUME</span><strong>${safe(f.name)}</strong><small>EXTRAIT DE PARFUM<br><span class="bottle-volume">20 мл</span></small></div></div></div><button type="button" class="favorite-toggle" data-favorite="${f.id}" aria-pressed="${favorites.includes(f.id)}" aria-label="${favorites.includes(f.id)?'Убрать из избранного':'В избранное'}: ${safe(f.name)}">${favorites.includes(f.id)?'♥':'♡'}</button></div><div class="product-info"><a class="product-image-link" href="/fragrance/${f.id}" data-detail="${f.id}" aria-label="Подробнее об аромате ${safe(f.name)}">Подробнее об аромате ↗</a><div class="product-meta"><span class="product-audience" data-audience="${f.audience}">${audienceLabels[f.audience]}</span><span class="product-family">${fragranceFamilyLabels[f.family]||'Ароматический'}</span><span class="product-number">№ ${String(fragrances.indexOf(f)+1).padStart(2,"0")}</span></div><h3><a class="product-detail-link" href="/fragrance/${f.id}" data-detail="${f.id}">${safe(f.name)}</a></h3><p class="product-aroma-description">${safe(aromaDescription(f))}</p><div class="product-aroma-notes" aria-label="Ноты аромата: ${safe(f.notes)}"><span class="product-notes-kicker">НОТЫ КОМПОЗИЦИИ</span><div class="product-note-tags">${f.notes.split(' · ').map(note=>`<span>${safe(note)}</span>`).join('')}</div></div><button type="button" class="product-compare" data-compare="${f.id}" aria-pressed="${comparedScents.includes(f.id)}">${comparedScents.includes(f.id)?"✓ В сравнении":"+ Сравнить"}</button><p class="product-price">${rub(prices[20])}</p><div class="product-volume-choice"><label for="size-${f.id}">Выберите объём</label><select aria-label="Объём ${safe(f.name)}" id="size-${f.id}">${Object.entries(prices).map(([ml,p])=>`<option value="${ml}" ${ml==='20'?'selected':''}>${ml} мл — ${rub(p)}</option>`).join('')}</select></div><button data-add="${f.id}">Добавить в корзину ↗</button></div></article>`).join('');
-const holder=$('products');if(append){holder.insertAdjacentHTML('beforeend',markup)}else{holder.innerHTML=markup||'<p>Ароматы не найдены. Попробуйте другую ноту, направление или сбросьте фильтры.</p>'}
+const markup=toRender.map((f,index)=>`<article class="product" data-card-detail="${f.id}"><div class="product-art scene-${f.family} " style="--glow:${f.glow}"><div class="scene-backdrop" aria-hidden="true"><i class="scene-light"></i><i class="scene-ridge ridge-one"></i><i class="scene-ridge ridge-two"></i><i class="scene-branch"></i><i class="scene-stone"></i><i class="scene-foreground"></i></div>${f.id==='bibliotheque'?'<span class="yad-new-fragrance-badge">НОВИНКА</span>':''}${photoMarkup(20,f.id,!append&&index<2)}<span class="atelier-card-volume" aria-label="Показанный объём">20 мл</span><span class="atelier-card-media-label" aria-label="Тип изображения">${yadMediaLabel(yadProductImage(f.id,20))}</span><div class="yad-product-bottle volume-20" aria-hidden="true"><div class="yad-cap"></div><div class="yad-collar"></div><div class="yad-glass"><div class="yad-tube"></div><div class="yad-label"><span>YAD PERFUME</span><strong>${safe(f.name)}</strong><small>EXTRAIT DE PARFUM<br><span class="bottle-volume">20 мл</span></small></div></div></div><button type="button" class="favorite-toggle" data-favorite="${f.id}" aria-pressed="${favorites.includes(f.id)}" aria-label="${favorites.includes(f.id)?'Убрать из избранного':'В избранное'}: ${safe(f.name)}">${favorites.includes(f.id)?'♥':'♡'}</button></div><div class="product-info"><a class="product-image-link" href="/fragrance/${f.id}" data-detail="${f.id}" aria-label="Подробнее об аромате ${safe(f.name)}">Подробнее об аромате ↗</a><div class="product-meta"><span class="product-audience" data-audience="${f.audience}">${audienceLabels[f.audience]}</span><span class="product-family">${fragranceFamilyLabels[f.family]||'Ароматический'}</span></div><h3><a class="product-detail-link" href="/fragrance/${f.id}" data-detail="${f.id}">${safe(f.name)}</a></h3><div class="product-aroma-notes" aria-label="Ноты аромата: ${safe(f.notes)}"><div class="product-note-tags">${f.notes.split(' · ').map(note=>`<span>${safe(note)}</span>`).join('')}</div></div><button type="button" class="product-compare" data-compare="${f.id}" aria-pressed="${comparedScents.includes(f.id)}">${comparedScents.includes(f.id)?"✓ В сравнении":"+ Сравнить"}</button><p class="product-price">${rub(prices[20])}</p><div class="product-volume-choice"><label for="size-${f.id}">Выберите объём</label><select aria-label="Объём ${safe(f.name)}" id="size-${f.id}">${Object.entries(prices).map(([ml,p])=>`<option value="${ml}" ${ml==='20'?'selected':''}>${ml} мл — ${rub(p)}</option>`).join('')}</select></div><button type="button" data-add="${f.id}" aria-label="В корзину: ${safe(f.name)}">В корзину</button></div></article>`).join('');
+const holder=$('products');if(append){holder.insertAdjacentHTML('beforeend',markup)}else{holder.innerHTML=markup||(currentPage()==='favorites'&&!favorites.length
+ ?'<div class="catalog-empty"><h3>Здесь будут ваши любимые ароматы</h3><p>Нажмите на сердце рядом с ароматом, чтобы сохранить его.</p><a href="/catalog" data-editorial-catalog>Открыть каталог</a></div>'
+ :'<div class="catalog-empty"><h3>Ароматы не найдены</h3><p>Попробуйте другое название или сбросьте фильтры.</p><button type="button" data-reset-catalog>Сбросить фильтры</button></div>')}
 renderedCatalogIds=shownIds;
 const more=$('catalogMore');if(more){more.hidden=shown.length>=items.length;$('catalogMoreCount').textContent=more.hidden?'':`Ещё ${items.length-shown.length} ароматов в коллекции`;}
  syncCompareButtons();
@@ -583,7 +586,7 @@ $('products').addEventListener('change',e=>{if(e.target.matches('select[id^="siz
 function syncCheckoutAction(){
  const button=$('submitSiteOrder');if(!button||button.disabled)return;
  const sum=cart.reduce((total,item)=>total+item.qty*item.price,0);
- button.innerHTML='Отправить заявку · '+rub(sum+cartDeliveryFee(cart))+' <span aria-hidden="true">↗</span>';
+ button.textContent='Отправить заявку · '+rub(sum+cartDeliveryFee(cart));
 }
 function notify(message,cartAction=false){
  const el=$('toast');if(!el)return;
@@ -609,6 +612,7 @@ let checkoutFreshReceipt=false;
 function setCheckoutStep(next,{scroll=true}={}){
  const receipt=$('orderReceipt'),hasCart=cart.length>0;
  const step=hasCart?(next==='details'?'details':'review'):(receipt&&!receipt.hidden?'receipt':'review');
+ const isEnteringDetails=checkoutStep!==step&&step==='details';
  checkoutStep=step;
  document.body.dataset.checkoutStep=step;
  const review=step==='review',details=step==='details';
@@ -625,7 +629,7 @@ function setCheckoutStep(next,{scroll=true}={}){
  $('cartReviewCount').textContent='В корзине '+qty+' шт.';
  $('cartReviewShipping').textContent=shipping===0?'Бесплатная доставка':'Доставка · '+rub(shipping);
  $('cartReviewTotal').textContent=rub(subtotal+shipping);
- if(details&&window.matchMedia('(max-width:760px)').matches)$('checkoutReview').open=false;
+ if(isEnteringDetails)$('checkoutReview').open=!window.matchMedia('(max-width:760px)').matches;
  if(scroll&&currentPage()==='cart')window.scrollTo({top:0,behavior:'instant'});
 }
 function renderCart(){const quantity=cart.reduce((s,x)=>s+x.qty,0);if(quantity>0)checkoutFreshReceipt=false;const sum=cart.reduce((s,x)=>s+x.qty*x.price,0);const shipping=cartDeliveryFee(cart);$('count').textContent=quantity;$('subtotal').textContent=rub(sum);$('deliveryPrice').textContent=quantity&&shipping===0?'Бесплатно':rub(shipping);$('deliveryChoiceLegend').textContent=shipping===0?'Куда доставить заказ · Бесплатно':'Куда доставить заказ · 250 ₽';$('total').textContent=rub(sum+shipping);$('mobileCartCount').textContent=quantity;$('mobileCartTotal').textContent=rub(sum+shipping);$('mobileCartBar').hidden=true;$('navCartCount').textContent=quantity>99?'99+':quantity;$('navCartCount').hidden=quantity===0;$('clearCart').hidden=quantity===0;$('cartItems').innerHTML=cart.length?cart.map((x,i)=>`<div class="cart-row"><div class="cart-product"><img class="cart-bottle-photo" alt="" loading="lazy" decoding="async" src="${cartProductPhoto(x)}" onerror="this.onerror=null;this.src='/assets/yad-20ml.webp'"><div class="cart-product-copy">${safe(x.title)}<small>${safe(orderProductLine(x))} · ${x.qty} шт. · ${rub(x.price*x.qty)}</small></div></div><div class="cart-qty"><button data-remove="${i}" aria-label="Уменьшить количество ${safe(x.title)}">−</button><span aria-label="Количество">${x.qty}</span><button data-increase="${i}" aria-label="Увеличить количество ${safe(x.title)}">+</button></div></div>`).join(''):'<p class="cart-empty-state">Пока пусто. Выберите аромат из коллекции.</p>';
@@ -640,9 +644,8 @@ function orderProductLine(x){
 }
 function renderCheckoutReview(){
  const holder=$('checkoutReviewItems');if(!holder)return;
- const qty=cart.reduce((sum,x)=>sum+x.qty,0);
- $('checkoutReviewCount').textContent=qty+' шт.';
- $('checkoutReviewTotal').textContent=rub(cart.reduce((sum,x)=>sum+x.qty*x.price,0)+cartDeliveryFee(cart));
+ const total=cart.reduce((sum,x)=>sum+x.qty*x.price,0)+cartDeliveryFee(cart);
+ $('checkoutReviewTotal').textContent='Итого '+rub(total);
  holder.innerHTML=cart.map(x=>`<div class="checkout-review-row"><img src="${cartProductPhoto(x)}" loading="lazy" alt="" onerror="this.onerror=null;this.src='/assets/yad-20ml.webp'"><div><strong>${safe(x.title)}</strong><small>${safe(orderProductLine(x))} · ${x.qty} шт.</small></div><span>${rub(x.price*x.qty)}</span></div>`).join('');
 }
 function receiptPlainText(order){
@@ -812,11 +815,21 @@ $('orderReceipt').addEventListener('click',async event=>{
 });
 let focusBeforeCart=null;function openCart(){navigate('cart')}
 function closeCart(){if(currentPage()==='cart'){navigate('catalog');return}$('overlay').hidden=true;$('drawer').classList.remove('open');$('drawer').setAttribute('aria-hidden','true');document.body.classList.remove('cart-open');const focusTarget=focusBeforeCart?.isConnected?focusBeforeCart:$('cartButton');focusTarget.focus()}
-function syncAudienceButtons(){const current=$('audience').value;document.querySelectorAll('#catalogAudiences [data-audience]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.audience===current)))}
+function syncAudienceButtons(){const current=$('audience').value;document.querySelectorAll('#catalogAudiences [data-audience], #catalogQuickAudiences [data-audience]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.audience===current)))}
 function selectAudience(value){if(!['all','men','women','unisex'].includes(value))return;$('audience').value=value;syncAudienceButtons();renderProducts()}
-$('catalogAudiences').addEventListener('click',e=>{const b=e.target.closest('[data-audience]');if(b)selectAudience(b.dataset.audience)});
+for(const id of ['catalogAudiences','catalogQuickAudiences']){
+ $(id).addEventListener('click',event=>{
+  const button=event.target.closest('[data-audience]');
+  if(button)selectAudience(button.dataset.audience);
+ });
+}
+$('catalogSearchClear').addEventListener('click',()=>{
+ $('search').value='';
+ renderProducts();
+ $('search').focus();
+});
 $('audience').addEventListener('change',()=>selectAudience($('audience').value));
-$('search').addEventListener('input',renderProducts);$('family').addEventListener('change',renderProducts);$('sort').addEventListener('change',renderProducts);$('resetFilters').addEventListener('click',()=>{$('search').value='';$('family').value='all';$('audience').value='all';syncAudienceButtons();$('sort').value='default';activeScentNote='';favoritesOnly=currentPage()==='favorites';updateFavoritesUI();renderProducts()});$('products').addEventListener('click',e=>{const favorite=e.target.closest('[data-favorite]');if(favorite){toggleFavorite(favorite.dataset.favorite);return}const compare=e.target.closest('[data-compare]');if(compare){toggleCompareScent(compare.dataset.compare);return}let b=e.target.closest('[data-add]');if(b){add(b.dataset.add,Number($('size-'+b.dataset.add).value));return}const detail=e.target.closest('[data-detail]');if(detail){e.preventDefault();navigate('fragrance/'+detail.dataset.detail);return}const share=e.target.closest('[data-share]');if(share){shareFragrance(share.dataset.share);return}const card=e.target.closest('.product[data-card-detail]');if(card&&!e.target.closest('button,select,option,input,textarea,label,a,[contenteditable]')){navigate('fragrance/'+card.dataset.cardDetail)}});$('favoritesFilter').addEventListener('click',()=>{favoritesOnly=!favoritesOnly;updateFavoritesUI();renderProducts()});updateFavoritesUI();$('addDiscovery').addEventListener('click',()=>add('discovery',0));$('cartButton').addEventListener('click',openCart);$('mobileCartBar').addEventListener('click',openCart);
+$('search').addEventListener('input',renderProducts);$('family').addEventListener('change',renderProducts);$('sort').addEventListener('change',renderProducts);$('resetFilters').addEventListener('click',()=>{$('search').value='';$('family').value='all';$('audience').value='all';syncAudienceButtons();$('sort').value='default';activeScentNote='';favoritesOnly=currentPage()==='favorites';updateFavoritesUI();renderProducts()});$('products').addEventListener('click',e=>{if(e.target.closest('[data-reset-catalog]')){$('resetFilters').click();$('search').focus();return}const favorite=e.target.closest('[data-favorite]');if(favorite){toggleFavorite(favorite.dataset.favorite);return}const compare=e.target.closest('[data-compare]');if(compare){toggleCompareScent(compare.dataset.compare);return}let b=e.target.closest('[data-add]');if(b){add(b.dataset.add,Number($('size-'+b.dataset.add).value));return}const detail=e.target.closest('[data-detail]');if(detail){e.preventDefault();navigate('fragrance/'+detail.dataset.detail);return}const share=e.target.closest('[data-share]');if(share){shareFragrance(share.dataset.share);return}const card=e.target.closest('.product[data-card-detail]');if(card&&!e.target.closest('button,select,option,input,textarea,label,a,[contenteditable]')){navigate('fragrance/'+card.dataset.cardDetail)}});$('favoritesFilter').addEventListener('click',()=>{favoritesOnly=!favoritesOnly;updateFavoritesUI();renderProducts()});updateFavoritesUI();$('addDiscovery').addEventListener('click',()=>add('discovery',0));$('cartButton').addEventListener('click',openCart);$('mobileCartBar').addEventListener('click',openCart);
 const bottomNav=document.querySelector('.yad-bottom-nav');
 const pages=['home','catalog','favorites','cart','gift-set'];
 // Keep a short-lived return point when shoppers open a fragrance from a list.
@@ -859,8 +872,7 @@ function refreshDetailPrice(){
  if(!size)return;
  const ml=Number(size.dataset.detailSize),variant=root.querySelector('[name="detailVariant"]:checked')?.value||'glass';
  const total=itemPrice(ml,variant);
- const price=root.querySelector('#detailPrice'),button=root.querySelector('#detailButtonPrice');
- if(price)price.textContent=rub(total);
+ const button=root.querySelector('#detailButtonPrice');
  if(button)button.textContent=rub(total);
 }
 function noteVisual(note){const n=note.toLowerCase();if(/цитрус|грейпфрут|нероли/.test(n))return '🍋';if(/чай/.test(n))return '🍃';if(/дерев|берёз|кедр/.test(n))return '🪵';if(/ванил/.test(n))return '🌼';if(/цвет|липов|ирис/.test(n))return '🌸';if(/ананас|фрукт/.test(n))return '🍍';if(/морск|соль/.test(n))return '🌊';if(/перец|спец|имбир/.test(n))return '🌶️';if(/амбр|амброкс/.test(n))return '✨';return '🌿'}
@@ -876,21 +888,20 @@ function relatedFragrances(source,limit=3){
 }
 function renderFragranceDetail(id){
  const f=fragrances.find(x=>x.id===id);if(!f)return;
- const index=fragrances.indexOf(f)+1;
  const isFav=favorites.includes(id);
  const related=relatedFragrances(f,3);
  const returnPage=fragranceReturnContext?.page;
  const returnHref=returnPage==='home'?'/':returnPage==='favorites'?'/favorites':'/catalog';
  const returnLabel=returnPage==='home'?'← На главную':returnPage==='favorites'?'← В избранное':'← К результатам';
  const scene=`<img class="yad-detail-hero-photo" src="${yadProductImage(id,20).src}" alt="${yadMediaLabel(yadProductImage(id,20))} YAD ${safe(f.name)}, 20 мл" loading="eager" decoding="async" onerror="this.onerror=null;this.src=yadDigitalBottle('${id}',20)">${yadMockupLabel(id,20)}`;
- $('fragranceDetail').innerHTML=`<div class="detail-breadcrumb"><a href="${returnHref}" data-detail-back>${returnLabel}</a><span>YAD / № ${String(index).padStart(2,'0')}</span></div><div class="detail-layout atelier-layout"><div class="detail-gallery atelier-gallery"><div class="atelier-photo-topline"><span>YAD / PERFUME ATELIER</span><span id="atelierGalleryCounter">03 / 06</span></div><div class="detail-visual atelier-stage" data-gallery-current="full">${scene}<span class="detail-image-status" id="detailImageStatus">${yadMediaLabel(yadProductImage(id,20))} · 20 мл</span></div><div class="atelier-mini-gallery" role="group" aria-label="Просмотр флаконов по объёму">${Object.keys(prices).map(ml=>`<button type="button" data-gallery-size="${ml}" aria-label="Посмотреть флакон ${ml} мл" aria-pressed="${ml==='20'}" class="${ml==='20'?'active':''}"><img src="${yadProductImage(id,Number(ml)).src}" alt="" loading="lazy" onerror="this.onerror=null;this.src=yadDigitalBottle('${id}',${Number(ml)})">${yadMockupLabel(id,Number(ml))}<span>${ml} мл</span></button>`).join('')}</div></div><div class="detail-copy atelier-copy"><div class="detail-intro"><div class="eyebrow">YAD / PERFUME ATELIER · № ${String(index).padStart(3,'0')}</div><h1>${safe(f.name)}</h1>${f.id==='bibliotheque'?'<div class="yad-new-detail-tag">НОВИНКА YAD · ПО МОТИВАМ BYREDO BIBLIOTHÈQUE</div>':''}<div class="detail-profile"><span class="detail-audience" data-audience="${f.audience}">${audienceLabels[f.audience]}</span><span class="detail-family">${fragranceFamilyLabels[f.family]||"Ароматический"} характер</span></div><div class="detail-aroma-description"><span>ХАРАКТЕР АРОМАТА</span><p>${safe(aromaDescription(f))}</p></div><div class="detail-note-section"><h2>Ноты композиции</h2><div class="detail-note-grid">${f.notes.split(' · ').map((note,i)=>`<div class="detail-note-tile"><span class="detail-note-index" aria-hidden="true">${String(i+1).padStart(2,"0")}</span><strong>${safe(note)}</strong></div>`).join('')}</div></div></div><div class="detail-purchase atelier-purchase"><div class="detail-divider"></div><div class="atelier-selection-head"><div><span class="atelier-kicker">YAD / ВАШ ФОРМАТ</span><div class="detail-label">Выберите объём</div></div><span class="atelier-current-volume" id="atelierCurrentVolume" aria-live="polite">20 мл</span></div><div class="detail-sizes atelier-volume-rail" role="group" aria-label="Выбор объёма">${Object.entries(prices).map(([ml,p])=>`<button type="button" data-detail-size="${ml}" aria-pressed="${ml==='20'}"><strong>${ml} мл</strong><small>${rub(p)}</small></button>`).join('')}</div><div class="atelier-format-caption" role="status" aria-live="polite"><span id="detailSizeHint">Удобный объём для повседневного использования.</span><small>Фото флакона и цена меняются при выборе объёма.</small></div><div class="detail-packaging" id="detailPackaging" aria-live="polite"></div><div class="detail-total"><span>Стоимость аромата</span><strong id="detailPrice" aria-live="polite">${rub(prices[20])}</strong></div><button type="button" id="detailAdd" class="detail-add">Добавить в корзину · <span id="detailButtonPrice">${rub(prices[20])}</span></button><div class="detail-secondary-actions"><button type="button" id="detailFavorite" class="detail-favorite" aria-pressed="${isFav}">${isFav?'♥ В избранном':'♡ Добавить в избранное'}</button><button type="button" id="detailShare" class="detail-share">↗ Поделиться ароматом</button></div><p class="detail-footnote">Парфюмерная интерпретация. Описание нот носит ознакомительный характер.</p></div></div></div><div class="detail-benefits detail-benefits-wide"><span>✧ 6 объёмов на выбор</span><span>◈ Подарочная упаковка</span><span>◇ Доставка по России</span></div><section id="yadReviewsRoot" class="yad-reviews" aria-label="Отзывы покупателей об аромате"></section><section class="atelier-related" aria-labelledby="atelierRelatedTitle"><div class="atelier-related-heading"><div><span>ОТКРОЙТЕ БОЛЬШЕ</span><h2 id="atelierRelatedTitle">Близкие по характеру</h2><p>Подобраны по семейству и нотам из коллекции YAD.</p></div><a href="/catalog" data-detail-back class="atelier-related-all">Вся коллекция <span aria-hidden="true">↗</span></a></div><div class="atelier-related-grid">${related.map(item=>`<a href="/fragrance/${item.id}" class="atelier-related-card" data-related-detail="${item.id}" aria-label="Открыть аромат ${safe(item.name)}"><span class="atelier-related-media"><img src="${yadProductImage(item.id,20).src}" alt="Флакон YAD ${safe(item.name)}, 20 мл" width="1122" height="1402" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=yadDigitalBottle('${item.id}',20)"></span><span class="atelier-related-copy"><span class="atelier-related-meta">${audienceLabels[item.audience]} · ${fragranceFamilyLabels[item.family]}</span><strong>${safe(item.name)}</strong><span class="atelier-related-notes">${safe(item.notes)}</span><span class="atelier-related-price">от ${rub(prices[6])}<span aria-hidden="true">↗</span></span></span></a>`).join('')}</div></section>`;
+ $('fragranceDetail').innerHTML=`<div class="detail-breadcrumb"><a href="${returnHref}" data-detail-back>${returnLabel}</a></div><div class="detail-layout atelier-layout"><div class="detail-gallery atelier-gallery"><div class="detail-visual atelier-stage" data-gallery-current="full">${scene}<span class="detail-image-status" id="detailImageStatus">${yadMediaLabel(yadProductImage(id,20))} · 20 мл</span></div><div class="atelier-mini-gallery" role="group" aria-label="Просмотр флаконов по объёму">${Object.keys(prices).map(ml=>`<button type="button" data-gallery-size="${ml}" aria-label="Посмотреть флакон ${ml} мл" aria-pressed="${ml==='20'}" class="${ml==='20'?'active':''}"><img src="${yadProductImage(id,Number(ml)).src}" alt="" loading="lazy" onerror="this.onerror=null;this.src=yadDigitalBottle('${id}',${Number(ml)})">${yadMockupLabel(id,Number(ml))}<span>${ml} мл</span></button>`).join('')}</div></div><div class="detail-copy atelier-copy"><div class="detail-intro"><h1>${safe(f.name)}</h1>${f.id==='bibliotheque'?'<div class="yad-new-detail-tag">НОВИНКА YAD · ПО МОТИВАМ BYREDO BIBLIOTHÈQUE</div>':''}<div class="detail-profile"><span class="detail-audience" data-audience="${f.audience}">${audienceLabels[f.audience]}</span><span class="detail-family">${fragranceFamilyLabels[f.family]||"Ароматический"} характер</span></div><div class="detail-aroma-description"><span>ХАРАКТЕР АРОМАТА</span><p>${safe(aromaDescription(f))}</p></div><div class="detail-note-section"><h2>Ноты композиции</h2><ul class="detail-note-list">${f.notes.split(' · ').map(note=>`<li>${safe(note)}</li>`).join('')}</ul></div></div><div class="detail-purchase atelier-purchase"><div class="detail-divider"></div><div class="atelier-selection-head"><div><div class="detail-label">Выберите объём</div></div></div><div class="detail-sizes atelier-volume-rail" role="group" aria-label="Выбор объёма">${Object.entries(prices).map(([ml,p])=>`<button type="button" data-detail-size="${ml}" aria-pressed="${ml==='20'}"><strong>${ml} мл</strong><small>${rub(p)}</small></button>`).join('')}</div><div class="atelier-format-caption" role="status" aria-live="polite"><span id="detailSizeHint">Удобный объём для повседневного использования.</span></div><div class="detail-packaging" id="detailPackaging" aria-live="polite"></div><button type="button" id="detailAdd" class="detail-add">Добавить в корзину · <span id="detailButtonPrice">${rub(prices[20])}</span></button><div class="detail-secondary-actions"><button type="button" id="detailFavorite" class="detail-favorite" aria-pressed="${isFav}">${isFav?'♥ В избранном':'♡ Добавить в избранное'}</button><button type="button" id="detailShare" class="detail-share">Поделиться ароматом</button></div><p class="detail-footnote">Парфюмерная интерпретация. Описание нот носит ознакомительный характер.</p></div></div></div><div class="detail-benefits detail-benefits-wide"><span>✧ 6 объёмов на выбор</span><span>◈ Подарочная упаковка</span><span>◇ Доставка по России</span></div><section id="yadReviewsRoot" class="yad-reviews" aria-label="Отзывы покупателей об аромате"></section><section class="atelier-related" aria-labelledby="atelierRelatedTitle"><div class="atelier-related-heading"><div><span>ОТКРОЙТЕ БОЛЬШЕ</span><h2 id="atelierRelatedTitle">Близкие по характеру</h2><p>Подобраны по семейству и нотам из коллекции YAD.</p></div><a href="/catalog" data-detail-back class="atelier-related-all">Вся коллекция <span aria-hidden="true">↗</span></a></div><div class="atelier-related-grid">${related.map(item=>`<a href="/fragrance/${item.id}" class="atelier-related-card" data-related-detail="${item.id}" aria-label="Открыть аромат ${safe(item.name)}"><span class="atelier-related-media"><img src="${yadProductImage(item.id,20).src}" alt="Флакон YAD ${safe(item.name)}, 20 мл" width="1122" height="1402" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=yadDigitalBottle('${item.id}',20)"></span><span class="atelier-related-copy"><span class="atelier-related-meta">${audienceLabels[item.audience]} · ${fragranceFamilyLabels[item.family]}</span><strong>${safe(item.name)}</strong><span class="atelier-related-notes">${safe(item.notes)}</span><span class="atelier-related-price">от ${rub(prices[6])}<span aria-hidden="true">↗</span></span></span></a>`).join('')}</div></section>`;
  $('fragranceDetail').dataset.fragrance=id;updateDetailPackaging();updateDetailVolumeHint(20);if(window.YadReviews)window.YadReviews.load(id);
 }
-$('fragranceDetail').addEventListener('change',e=>{if(e.target.name==='detailVariant'||e.target.id==='detailTravelColor'){const variant=$('fragranceDetail').querySelector('[name="detailVariant"]:checked')?.value||'glass';const ml=Number($('fragranceDetail').querySelector('[data-detail-size][aria-pressed="true"]').dataset.detailSize);const color=$('fragranceDetail').querySelector('.travel-color');if(color)color.hidden=variant!=='travel';$('detailPrice').textContent=rub(itemPrice(ml,variant));const bp=$('detailButtonPrice');if(bp)bp.textContent=rub(itemPrice(ml,variant));}});
+$('fragranceDetail').addEventListener('change',e=>{if(e.target.name==='detailVariant'||e.target.id==='detailTravelColor'){const variant=$('fragranceDetail').querySelector('[name="detailVariant"]:checked')?.value||'glass';const color=$('fragranceDetail').querySelector('.travel-color');if(color)color.hidden=variant!=='travel';refreshDetailPrice();}});
 $('fragranceDetail').addEventListener('click',e=>{
  const related=e.target.closest('[data-related-detail]');if(related){e.preventDefault();navigate('fragrance/'+related.dataset.relatedDetail);return}
  const gallery=e.target.closest('[data-gallery-size]');if(gallery){const size=$('fragranceDetail').querySelector('[data-detail-size="'+gallery.dataset.gallerySize+'"]');if(size)size.click();return}const back=e.target.closest('[data-detail-back]');if(back){e.preventDefault();navigate(back.classList.contains('atelier-related-all')?'catalog':fragranceReturnContext?.page||'catalog');return}
- const size=e.target.closest('[data-detail-size]');if(size){$('fragranceDetail').querySelectorAll('[data-detail-size]').forEach(b=>b.setAttribute('aria-pressed',String(b===size)));$('detailPrice').textContent=rub(prices[Number(size.dataset.detailSize)]);updateDetailPackaging();updateDetailVolumeHint(Number(size.dataset.detailSize));updateDetailImage($('fragranceDetail').dataset.fragrance,Number(size.dataset.detailSize));const cv=$('atelierCurrentVolume');if(cv)cv.textContent=size.dataset.detailSize+' мл';const counter=$('atelierGalleryCounter');if(counter)counter.textContent=String(Object.keys(prices).indexOf(size.dataset.detailSize)+1).padStart(2,'0')+' / 06';refreshDetailPrice();$('fragranceDetail').querySelectorAll('[data-gallery-size]').forEach(b=>{const selected=b.dataset.gallerySize===size.dataset.detailSize;b.classList.toggle('active',selected);b.setAttribute('aria-pressed',String(selected))});return}
+ const size=e.target.closest('[data-detail-size]');if(size){$('fragranceDetail').querySelectorAll('[data-detail-size]').forEach(b=>b.setAttribute('aria-pressed',String(b===size)));updateDetailPackaging();updateDetailVolumeHint(Number(size.dataset.detailSize));updateDetailImage($('fragranceDetail').dataset.fragrance,Number(size.dataset.detailSize));refreshDetailPrice();$('fragranceDetail').querySelectorAll('[data-gallery-size]').forEach(b=>{const selected=b.dataset.gallerySize===size.dataset.detailSize;b.classList.toggle('active',selected);b.setAttribute('aria-pressed',String(selected))});return}
  const id=$('fragranceDetail').dataset.fragrance;
  if(e.target.closest('#detailAdd')){const ml=Number($('fragranceDetail').querySelector('[data-detail-size][aria-pressed="true"]').dataset.detailSize);const variant=$('fragranceDetail').querySelector('[name="detailVariant"]:checked')?.value||'glass';const color=$('detailTravelColor')?.value||'Чёрный';add(id,ml,variant,color);return}
  if(e.target.closest('#detailFavorite')){toggleFavorite(id);const button=$('detailFavorite');const saved=favorites.includes(id);if(button){button.setAttribute('aria-pressed',String(saved));button.textContent=saved?'♥ В избранном':'♡ Добавить в избранное'}return}
@@ -900,18 +911,30 @@ $('fragranceDetail').addEventListener('click',e=>{
 
 function renderMarketHome(){
  const featured=['bibliotheque','imagination','tygar','kirke'].map(id=>fragrances.find(f=>f.id===id));
- $('marketFeatured').innerHTML=featured.map(f=>`<article class="market-card"><a href="/fragrance/${f.id}" data-market-detail="${f.id}" class="market-card-photo scene-${f.family}" style="--glow:${f.glow}" aria-label="Открыть ${safe(f.name)}">${photoMarkup(100,f.id)}<div class="market-mini-bottle"><span>YAD</span><small>${safe(f.name)}</small></div></a><div class="market-card-copy"><span>${f.id==='bibliotheque'?'НОВИНКА · ':''}${audienceLabels[f.audience]} · ${safe(f.notes)}</span><a href="/fragrance/${f.id}" data-market-detail="${f.id}">${safe(f.name)}</a><div class="market-card-bottom"><strong>от ${rub(prices[6])}</strong><button type="button" data-market-add="${f.id}" aria-label="Выбрать объём ${safe(f.name)}">→</button></div></div></article>`).join('');
+ $('marketFeatured').innerHTML=featured.map(f=>`<article class="market-card"><a href="/fragrance/${f.id}" data-market-detail="${f.id}" class="market-card-photo scene-${f.family}" style="--glow:${f.glow}" aria-label="Открыть ${safe(f.name)}">${photoMarkup(20,f.id)}<div class="market-mini-bottle"><span>YAD</span><small>${safe(f.name)}</small></div></a><div class="market-card-copy"><span>${fragranceFamilyLabels[f.family]} · ${audienceLabels[f.audience]}</span><a href="/fragrance/${f.id}" data-market-detail="${f.id}">${safe(f.name)}</a><div class="market-card-bottom"><strong>от ${rub(prices[6])}</strong><button type="button" data-market-add="${f.id}" aria-label="Выбрать объём ${safe(f.name)}">→</button></div></div></article>`).join('');
 }
-function marketCatalog(family='all',focus=false,audience='all'){
- activeScentNote='';navigate('catalog');$('family').value=family;$('audience').value=audience;syncAudienceButtons();syncMood();$('search').value='';renderProducts();
- if(focus)$('search').focus();
+function marketCatalog(family='all',audience='all',query=''){
+ activeScentNote='';
+ $('family').value=family;
+ $('audience').value=audience;
+ $('search').value=query;
+ syncAudienceButtons();
+ syncMood();
+ navigate('catalog');
+ document.querySelector('.catalog-heading h2').focus({preventScroll:true});
 }
-$('marketSearch').addEventListener('click',()=>marketCatalog('all',true));
-$('marketExplore').addEventListener('click',()=>marketCatalog());
+$('marketSearch').addEventListener('submit',event=>{
+ event.preventDefault();
+ marketCatalog('all','all',$('homeSearchInput').value.trim());
+});
+document.querySelector('[data-hero-detail]').addEventListener('click',event=>{
+ if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+ event.preventDefault();
+ navigate('fragrance/'+event.currentTarget.dataset.heroDetail);
+});
 $('marketAll').addEventListener('click',()=>marketCatalog());
 document.querySelector('.market-categories').addEventListener('click',e=>{const b=e.target.closest('[data-market-family]');if(b)marketCatalog(b.dataset.marketFamily)});
-document.querySelector('.market-audiences').addEventListener('click',e=>{const b=e.target.closest('[data-market-audience]');if(b)marketCatalog('all',false,b.dataset.marketAudience)});
-// Editorial homepage routes: keep the mobile catalogue, product detail and checkout unchanged.
+document.querySelector('.market-audiences').addEventListener('click',e=>{const b=e.target.closest('[data-market-audience]');if(b)marketCatalog('all',b.dataset.marketAudience)});
 document.addEventListener('click',e=>{
  const goCatalog=e.target.closest('[data-editorial-catalog]');
  if(goCatalog){e.preventDefault();marketCatalog();return}
@@ -1000,13 +1023,31 @@ document.addEventListener('click',e=>{const link=e.target.closest('a[href^="#"]'
 $('cartContinueCheckout').addEventListener('click',()=>{
  if(!cart.length)return;
  setCheckoutStep('details');
- $('cartBackToReview').focus({preventScroll:true});
+ $('cartStepTitle').focus({preventScroll:true});
 });
 $('cartBackToReview').addEventListener('click',()=>{
  setCheckoutStep('review');
  $('cartContinueCheckout').focus({preventScroll:true});
 });
-$('continueShopping').addEventListener('click',()=>navigate('catalog'));$('clearCart').addEventListener('click',()=>{if(!cart.length)return;if(!window.confirm('Удалить все товары из корзины?'))return;cart=[];persist();$('status').textContent='Корзина очищена.';notify('Корзина очищена')});$('closeCart').addEventListener('click',closeCart);$('overlay').addEventListener('click',closeCart);document.addEventListener('keydown',e=>{if(!$('drawer').classList.contains('open')||currentPage()==='cart')return;if(e.key==='Escape'){e.preventDefault();closeCart();return}if(e.key==='Tab'){const nodes=[...$('drawer').querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),a[href]')].filter(el=>el.getClientRects().length);if(!nodes.length)return;const first=nodes[0],last=nodes[nodes.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});$('cartItems').addEventListener('click',e=>{let b=e.target.closest('[data-remove],[data-increase]');if(!b)return;let i=Number(b.dataset.remove??b.dataset.increase);if(!cart[i])return;if(b.hasAttribute('data-increase')){if(cart[i].qty>=30){notify('Для одного товара максимум 30 штук.');return}cart[i].qty+=1}else{cart[i].qty--;if(!cart[i].qty)cart.splice(i,1)}persist()});
+$('continueShopping').addEventListener('click',()=>navigate('catalog'));$('clearCart').addEventListener('click',()=>{if(!cart.length)return;if(!window.confirm('Удалить все товары из корзины?'))return;cart=[];persist();$('status').textContent='Корзина очищена.';notify('Корзина очищена')});$('closeCart').addEventListener('click',closeCart);$('overlay').addEventListener('click',closeCart);document.addEventListener('keydown',e=>{if(!$('drawer').classList.contains('open')||currentPage()==='cart')return;if(e.key==='Escape'){e.preventDefault();closeCart();return}if(e.key==='Tab'){const nodes=[...$('drawer').querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),a[href]')].filter(el=>el.getClientRects().length);if(!nodes.length)return;const first=nodes[0],last=nodes[nodes.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});
+$('cartItems').addEventListener('click',event=>{
+ const button=event.target.closest('[data-remove],[data-increase]');
+ if(!button)return;
+ const index=Number(button.dataset.remove??button.dataset.increase);
+ const item=cart[index];
+ if(!item)return;
+ const increase=button.hasAttribute('data-increase');
+ if(increase&&item.qty>=30){notify('Для одного товара максимум 30 штук.');return}
+ const restoreFocus=document.activeElement===button;
+ item.qty+=increase?1:-1;
+ if(!item.qty)cart.splice(index,1);
+ persist();
+ if(restoreFocus){
+  const nextIndex=Math.min(index,cart.length-1);
+  const nextButton=$('cartItems').querySelector('[data-'+(increase?'increase':'remove')+'="'+nextIndex+'"]');
+  (nextButton||$('continueShopping')).focus({preventScroll:true});
+ }
+});
 // Checkout feedback appears next to the field requiring attention.
 const checkoutFieldIds=['customerName','customerPhone','customerAddress','customerComment','customerTelegramContact'];
 function clearCheckoutFieldIssue(){
@@ -1067,13 +1108,20 @@ checkoutFieldIds.forEach(id=>$(id)?.addEventListener('input',event=>{
  if(status.classList.contains('error')){status.textContent='';status.className='checkout-status'}
 }));
 // Marketplace choices are pickup locations, not stores. Khasavyurt is local courier delivery.
+const deliveryAddressDrafts=new Map();
+let previousDeliveryService;
 function syncPickupService(changed=false){
  const service=document.querySelector('input[name="deliveryService"]:checked')?.value;
  const field=$('customerAddress'),hint=$('pickupServiceHint');
  if(!field||!hint)return;
  const local=service==='Курьер по Хасавюрту';
  const label=$('deliveryAddressLabel'),explanation=$('deliveryExplainer');
- if(changed){field.value='';clearCheckoutFieldIssue()}
+ if(changed){
+  deliveryAddressDrafts.set(previousDeliveryService,field.value);
+  field.value=deliveryAddressDrafts.get(service)||'';
+  clearCheckoutFieldIssue();
+ }
+ previousDeliveryService=service;
  if(label)label.textContent=local?'Адрес доставки по Хасавюрту':'Город и адрес пункта выдачи';
  field.placeholder=local?'Улица, дом, квартира, подъезд':'Город, улица, дом или название ПВЗ';
  field.setAttribute('autocomplete',local?'street-address':'off');
@@ -1091,11 +1139,11 @@ syncPickupService();
 const contactMethods=[...document.querySelectorAll('input[name="contactMethod"]')];
 function updatePreferredContact(){const method=document.querySelector('input[name="contactMethod"]:checked')?.value;const fields=$('telegramContactFields');if(fields)fields.hidden=method!=='telegram';}
 contactMethods.forEach(input=>input.addEventListener('change',updatePreferredContact));updatePreferredContact();
-// Keep the order overview available, but avoid pushing contact fields below the fold
-// on phones. Desktop retains the expanded review.
-if(window.matchMedia('(max-width:760px)').matches)$('checkoutReview').open=false;
-$('submitSiteOrder').addEventListener('click',async()=>{
- const button=$('submitSiteOrder'),status=$('siteOrderStatus');status.textContent='';status.className='checkout-status';
+$('checkoutPanel').addEventListener('submit',async event=>{
+ event.preventDefault();
+ const button=$('submitSiteOrder'),status=$('siteOrderStatus');
+ if(button.disabled)return;
+ status.textContent='';status.className='checkout-status';
  clearCheckoutFieldIssue();
  if(!buildOrder())return;
  const method=document.querySelector('input[name="contactMethod"]:checked')?.value;
@@ -1121,7 +1169,10 @@ $('submitSiteOrder').addEventListener('click',async()=>{
   status.textContent='Заявка №'+publicNumber+' отправлена.';
   checkoutFreshReceipt=true;
   cart=[];persist();setCheckoutStep('receipt',{scroll:false});notify('Заказ оформлен');
-  $('orderReceipt')?.scrollIntoView({block:'start',behavior:'smooth'});
+  if(currentPage()==='cart'){
+   $('cartStepTitle').focus({preventScroll:true});
+   $('orderReceipt')?.scrollIntoView({block:'start',behavior:'smooth'});
+  }
  }catch(error){status.classList.add('error');status.textContent=(error.message||'Не удалось оформить заказ.')+' Попробуйте ещё раз чуть позже.'}
  finally{button.disabled=false;syncCheckoutAction()}
 });

@@ -2907,12 +2907,13 @@ body[data-page="cart"][data-checkout-step="details"] .drawer-bottom{
  min-width:min(340px,calc(100vw - 24px));max-width:calc(100vw - 24px);
  border:1px solid #e4d7c4;border-radius:12px;
  box-shadow:0 11px 36px rgba(20,20,17,.16);
- color:#302a22;
+ background:#262d25;
+ color:#fffaf0;
 }
 .toast.toast-with-cart-link>span{line-height:1.35;overflow-wrap:anywhere}
 .toast.toast-with-cart-link button{
- flex-shrink:0;min-height:42px;
- border:0;border-radius:9px;background:#302b24;color:#fff;
+ flex-shrink:0;min-height:42px;pointer-events:auto;
+ border:0;border-radius:9px;background:#fcf5e8;color:#262d25;
  font-size:12px;font-weight:650;padding:9px 12px;
  cursor:pointer;
 }
@@ -2920,4 +2921,362 @@ body[data-page="cart"][data-checkout-step="details"] .drawer-bottom{
 @media(max-width:760px){
  body:not([data-page="cart"]) .toast{bottom:calc(86px + env(safe-area-inset-bottom))}
  .toast.toast-with-cart-link{gap:9px;font-size:12px}
+}
+
+/* Storefront */
+:root {
+ --yad-ink: #262d25;
+ --yad-paper: #faf9f6;
+ --yad-border: #dfd9ce;
+}
+
+.yad-editorial-home .editorial-hero {
+ min-height: 0;
+ grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+ background: var(--yad-ink);
+ border: 0;
+ border-radius: 14px;
+}
+.editorial-hero-copy {
+ padding: clamp(34px,5.7vw,84px);
+}
+.yad-editorial-home .editorial-overline {
+ color: #e0d0b4;
+ margin: 0;
+ letter-spacing: .24em;
+}
+.editorial-hero-copy h1 {
+ color: #fff9ed;
+ font-size: clamp(44px,5.8vw,88px);
+ line-height: 1.04;
+ margin: 24px 0 19px;
+}
+.editorial-hero-copy h1 em {
+ color: #e0d0b4;
+}
+.yad-editorial-home .editorial-subtitle {
+ color: #e1dfd5;
+ max-width: 31ch;
+ margin-bottom: 24px;
+}
+.editorial-hero .editorial-primary {
+ min-height: 49px;
+ background: #fcf5e8;
+ border-color: #fcf5e8;
+ color: var(--yad-ink);
+}
+.editorial-hero .editorial-primary:hover {
+ background: #eadbc0;
+ border-color: #eadbc0;
+}
+.yad-editorial-home .editorial-hero .editorial-primary:focus-visible {
+ outline-color: #fff2d8;
+}
+.editorial-hero-numbers {
+ color: #d4d2c7;
+ width: auto;
+ border: 0;
+ padding: 0;
+ margin: 15px 0 0;
+ gap: 0 8px;
+ font-size: 12px;
+}
+.editorial-hero .editorial-hero-stage {
+ display: block;
+ min-height: 0;
+ height: auto;
+ border: 0;
+ background: #ece0d7;
+}
+.editorial-hero-stage::after {
+ content: none;
+}
+.editorial-hero .editorial-hero-image {
+ position: absolute;
+ inset: 0;
+ width: 100%;
+ max-width: none;
+ height: 100%;
+ object-fit: cover;
+ object-position: center 47%;
+ filter: none;
+}
+.editorial-hero .editorial-stage-bottom {
+ left: auto;
+ right: 16px;
+ bottom: 16px;
+ display: flex;
+ align-items: center;
+ gap: 16px;
+ padding: 9px 14px;
+ border-radius: 40px;
+ background: #fffaf0;
+ color: var(--yad-ink);
+ font-size: 12px;
+ letter-spacing: 0;
+}
+
+.yad-editorial-home .editorial-selection {
+ margin: clamp(25px,5vw,68px) 0 clamp(42px,6vw,84px);
+ padding: clamp(18px,3vw,35px);
+ gap: 12px 44px;
+ border: 1px solid var(--yad-border);
+ border-radius: 14px;
+ background: #f3efe7;
+}
+.yad-editorial-home .editorial-section-intro h2 {
+ margin: 0;
+}
+.yad-editorial-home .market-search {
+ min-width: 0;
+ min-height: 0;
+ padding: 4px;
+ gap: 4px;
+}
+.market-search input {
+ flex: 1;
+ min-width: 0;
+ min-height: 43px;
+ border: 0;
+ background: transparent;
+ color: var(--yad-ink);
+ padding: 7px 9px;
+ font-size: 16px;
+}
+.market-search button {
+ min-height: 43px;
+ padding: 7px 14px;
+ border: 0;
+ border-radius: 5px;
+ background: var(--yad-ink);
+ color: #fff;
+ font-size: 13px;
+ font-weight: 650;
+}
+.yad-editorial-home .market-audiences {
+ grid-column: 2;
+ margin: 0;
+}
+.yad-editorial-home .market-categories button {
+ min-height: 44px;
+ background: #fff;
+ border-color: var(--yad-border);
+ color: var(--yad-ink);
+}
+
+#catalog .catalog-toolbar {
+ position: relative;
+}
+#catalog .catalog-search-clear[hidden] {
+ display: none;
+}
+#catalog .catalog-search-clear {
+ position: absolute;
+ top: 4px;
+ right: calc(var(--catalog-filter-width) + 14px);
+ width: 42px;
+ height: 42px;
+ padding: 0;
+ border: 0;
+ border-radius: 50%;
+ background: transparent;
+ color: var(--yad-ink);
+ font-size: 22px;
+}
+#catalog .catalog-filter-open {
+ width: var(--catalog-filter-width);
+}
+#catalog {
+ --catalog-filter-width: 133px;
+}
+#catalog #search {
+ padding-right: 44px;
+}
+#catalog #search::-webkit-search-cancel-button {
+ appearance: none;
+}
+#catalog .catalog-quick-audiences {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 5px clamp(5px,1.1vw,10px);
+ margin-bottom: 13px;
+}
+#catalog .catalog-quick-audiences button {
+ min-height: 44px;
+ border: 1px solid var(--yad-border);
+ border-radius: 24px;
+ background: #fff;
+ color: var(--yad-ink);
+ padding: 6px clamp(9px,1.55vw,21px);
+ font-size: 13px;
+}
+#catalog .catalog-quick-audiences button[aria-pressed="true"] {
+ background: var(--yad-ink);
+ border-color: var(--yad-ink);
+ color: #fff;
+}
+body[data-page="favorites"] #catalog .catalog-quick-audiences {
+ display: none;
+}
+#catalog .catalog-empty {
+ grid-column: 1 / -1;
+ padding: clamp(25px,5vw,54px) 18px;
+ border: 1px solid var(--yad-border);
+ border-radius: 14px;
+ background: #f3efe7;
+ text-align: center;
+}
+.catalog-empty h3 {
+ margin-bottom: 7px;
+}
+.catalog-empty p {
+ margin-bottom: 14px;
+}
+.catalog-empty :is(a,button) {
+ display: inline-flex;
+ align-items: center;
+ min-height: 44px;
+ padding: 7px 13px;
+ border: 0;
+ border-radius: 6px;
+ background: var(--yad-ink);
+ color: #fff;
+}
+#catalog .yad-gift-catalog-card {
+ grid-template-columns: minmax(85px,150px) minmax(0,1fr);
+ max-width: 640px;
+ margin: 28px auto 0;
+}
+#catalog .yad-gift-catalog-image {
+ min-height: 0;
+ height: auto;
+}
+#catalog .yad-gift-catalog-image img {
+ object-position: center;
+}
+#products .yad-new-fragrance-badge {
+ left: 12px;
+ right: auto;
+}
+#products .product-info .product-aroma-notes {
+ border-top: 0;
+ padding-top: 0;
+}
+#products .product-info .product-price {
+ min-height: 0;
+}
+#products .product-info button[data-add],
+body[data-page^="fragrance/"] .atelier-copy #detailAdd {
+ background: var(--yad-ink);
+ border-color: var(--yad-ink);
+}
+#products .product-info button[data-add]:hover,
+body[data-page^="fragrance/"] .atelier-copy #detailAdd:hover {
+ background: #3b4737;
+}
+
+.detail-note-list {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 6px;
+ padding: 0;
+ margin: 0;
+ list-style: none;
+}
+.detail-note-list li {
+ border: 1px solid var(--yad-border);
+ border-radius: 22px;
+ padding: 4px 9px;
+ color: #554c41;
+ background: #faf7f1;
+ font-size: 12px;
+}
+@media(max-width:760px) {
+ .yad-editorial-home .editorial-hero {
+  grid-template-columns: 1fr;
+ }
+ .editorial-hero-copy {
+  padding: 24px 23px 20px;
+ }
+ .editorial-hero-copy h1 {
+  margin: 13px 0 11px;
+  font-size: clamp(36px,9.3vw,57px);
+ }
+ .yad-editorial-home .editorial-subtitle {
+  margin-bottom: 15px;
+  line-height: 1.5;
+ }
+ .editorial-hero-numbers {
+  margin-top: 10px;
+ }
+ .editorial-hero .editorial-hero-stage {
+  height: clamp(225px,55vw,360px);
+ }
+ .editorial-hero .editorial-hero-image {
+  left: 50%;
+  width: auto;
+  transform: translateX(-50%);
+  object-fit: contain;
+  mask-image: linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);
+ }
+ .editorial-hero .editorial-stage-bottom {
+  right: 9px;
+  bottom: 9px;
+  padding: 6px 10px;
+  font-size: 11px;
+ }
+ .yad-editorial-home .editorial-selection {
+  grid-template-columns: 1fr;
+  gap: 10px;
+ }
+ .yad-editorial-home .editorial-section-intro {
+  grid-row: auto;
+ }
+ .yad-editorial-home .market-audiences {
+  grid-column: 1;
+ }
+ #catalog {
+  --catalog-filter-width: 113px;
+ }
+ #catalog .catalog-search-clear {
+  right: calc(var(--catalog-filter-width) + 12px);
+ }
+ body[data-page^="fragrance/"] .atelier-copy .detail-purchase {
+  margin-top: 0;
+  padding: 14px;
+ }
+ body[data-page^="fragrance/"] .atelier-copy .detail-note-section h2 {
+  font-size: 11px;
+ }
+}
+@media(max-width:365px) {
+ #catalog {
+  --catalog-filter-width: 61px;
+ }
+ #catalog .catalog-filter-open {
+  padding-inline: 8px;
+ }
+ #products .product-art {
+  aspect-ratio: 5 / 4;
+ }
+}
+
+body[data-page="cart"] .checkout-breakdown {
+ color: #605a50;
+}
+body[data-page="cart"] .checkout-breakdown strong {
+ color: #292621;
+}
+body[data-page="cart"] .checkout-review summary::after {
+ content: "";
+ width: 7px;
+ height: 7px;
+ margin: -4px 3px 0 1px;
+ border-right: 1.5px solid currentColor;
+ border-bottom: 1.5px solid currentColor;
+ transform: rotate(45deg);
+}
+body[data-page="cart"] .checkout-review[open] summary::after {
+ transform: rotate(225deg);
+ margin-top: 4px;
 }
