@@ -1,0 +1,112 @@
+/* Fragrance shelf */
+#shelfTabs,#miniTabs{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#shelfTabs{margin:18px 0 12px}
+#shelfTabs button,#miniTabs button{background:transparent;color:#4f493f;line-height:1.2;font-size:13px;border:1px solid #dcd6c9;border-radius:22px;min-height:42px;padding:8px 17px;cursor:pointer}
+#shelfTabs button[aria-pressed=true],#miniTabs button[aria-pressed=true]{color:white;background:#253128;border-color:#253128}
+#recentControls:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:2px 20px;margin-bottom:8px}
+#recentControls label,#recentControls button{display:inline-flex;align-items:center;gap:7px;min-height:40px;font-size:13px;color:#433d34}
+#recentControls input{accent-color:#233427;width:17px;height:17px;margin:0}
+#recentControls button{background:none;border:none;text-decoration:underline;text-underline-offset:4px;padding:0}
+#recentControls button:disabled{opacity:.55}
+#marketFeatured .market-card,#marketFeatured .market-card-copy{display:flex;flex-direction:column;min-width:0}
+#marketFeatured .market-card-copy{flex:1}
+#marketFeatured .market-card-bottom{margin-top:auto}
+#marketFeatured .why-scent{font:13px/1.45 Arial,sans-serif;color:#675e4e;margin:0 0 10px;overflow-wrap:anywhere}
+#marketFeatured .market-card-copy>a{overflow-wrap:anywhere}
+/* Trio */
+#marketHome #miniBanner{
+ width:100%;display:flex;align-items:stretch;min-height:212px;background:linear-gradient(112deg,#e9d8c6,#f3eae1 58%,#e0cbbb);color:#322619;
+ border:none;border-radius:18px;overflow:hidden;padding:0;margin:0 0 clamp(40px,5vw,75px);text-align:left;isolation:isolate
+}
+#marketHome .editorial-selection{margin-bottom:24px}
+.mini-invite{order:-1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:clamp(25px,3vw,48px);width:59%}
+.mini-invite small,#miniChooser .mini-top small{font:600 10px/1.4 Arial,sans-serif;color:#775b39;letter-spacing:.15em}
+.mini-invite strong{font:400 clamp(29px,3.3vw,52px)/1.07 Georgia,serif;letter-spacing:-.04em;margin:12px 0 10px}
+#miniBannerText{font:15px/1.4 Arial,sans-serif;color:#594630}
+.mini-invite-action{font:600 14px/1.35 Arial,sans-serif;margin-top:20px;padding:0 0 5px;border-bottom:1px solid #8e775d}
+.mini-still{position:relative;display:block;width:41%;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse 42% 5% at 50% 85%,#65442e48,transparent),linear-gradient(143deg,transparent 30%,#fff5 48%,transparent 61%)}
+.mini-still img{position:absolute;height:106%;width:auto;max-width:none;bottom:-4%;left:50%;transform:translateX(-50%);clip-path:polygon(43.6% 21.3%,56.4% 21.3%,56.4% 36.5%,57.8% 37.5%,57.8% 83.5%,56.5% 84.4%,43% 84.4%,42.3% 83.5%,42.3% 37%,43.6% 36.5%)}
+.mini-still img:nth-child(2){height:119%;bottom:-6%;z-index:2}
+.mini-still img:first-child{left:31%}
+.mini-still img:last-child{left:69%}
+#catalog .mini-quick,#fragranceDetail .mini-detail,#cartItems .adjust-minis,#scent-guide .mini-guide{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:transparent;color:#3e4938;border:0;cursor:pointer;min-height:40px;padding:0;font:600 13px/1.3 Arial,sans-serif;text-align:left}
+#cartItems .adjust-minis{font-size:12px;text-decoration:underline;text-underline-offset:3px}
+#fragranceDetail .mini-detail,#scent-guide .mini-guide{width:100%;padding:12px 9px;margin:10px 0;background:#f0e9dd;border-radius:9px;min-height:46px}
+#scent-guide .mini-guide{background:#263127;color:white;text-align:center}
+#catalog .catalog-results-bar .mini-quick{margin-left:auto;font-size:12px}
+#catalog .catalog-results-bar{gap:0 16px}
+#cartItems .cart-product-copy small{overflow-wrap:anywhere;white-space:normal}
+html:has(#miniChooser[open]){overflow:hidden}
+#miniChooser{position:fixed;inset:0;padding:0;margin:auto;width:min(560px,96vw);height:min(790px,92dvh);max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 14px);border:0;border-radius:22px;color-scheme:light;color:#242920;background:#fcfbf7;box-shadow:0 20px 70px #17170f35;overscroll-behavior:contain;font:14px Arial,sans-serif}
+#miniChooser[open]{display:flex;flex-direction:column;overflow:auto}
+#miniChooser::backdrop{background:#131c17a8;backdrop-filter:blur(4px)}
+#miniChooser button,#miniChooser input{cursor:pointer;font-family:Arial,sans-serif}
+#miniChooser button:focus-visible,#miniChooser input:focus-visible{outline:2px solid #856944;outline-offset:-2px}
+#miniChooser .mini-top,#miniPicks,#miniChooser .mini-tools,.mini-total{flex:none;padding:0 24px}
+#miniChooser .mini-top{display:flex;align-items:center;justify-content:space-between;padding-top:20px;padding-bottom:15px}
+#miniHeading{font:normal 32px/1.15 Georgia,serif;margin:6px 0 0;letter-spacing:-.04em;outline:none}
+#miniClose{flex:none;border:0;color:#4c493f;font-size:26px;background:none;width:42px;height:44px}
+#miniPicks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.mini-picked,.mini-empty{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#433828;border-radius:12px;min-height:104px;overflow:hidden;padding:0 4px 5px;gap:4px;background:#f5eee7;border:1px solid #e6d9cd}
+.mini-empty{border:1px dashed #cdbfae;background:#f9f6ef;color:#786950}
+.mini-empty b{font:italic 25px Georgia,serif}
+.mini-picked img{height:74px;width:66px;object-fit:cover;mix-blend-mode:multiply;transform:scale(1.35);pointer-events:none;clip-path:inset(14% 25% 7%)}
+.mini-picked b{position:absolute;top:3px;right:4px;border-radius:50%;background:#fffcf8;width:24px;height:24px;font:18px/23px Arial}
+.mini-picked span,.mini-empty span{width:100%;position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+#miniQuery{width:100%;background:white;color:#292d24;font-size:16px;cursor:text;border:1px solid #ded5c7;border-radius:10px;padding:0 13px;height:46px;margin:15px 0 10px}
+#miniTabs{padding-bottom:10px}
+#miniTabs button{min-height:38px;font-size:13px;padding:6px 14px}
+#miniOptions{flex:1;min-height:95px;overflow-y:auto;overscroll-behavior:contain;border-block:1px solid #e5dfd4;padding:0 24px;background:white}
+#miniOptions button{display:flex;align-items:center;gap:12px;text-align:left;width:100%;border:0;background:transparent;color:#262d24;min-height:68px;padding:10px 1px}
+#miniOptions button+button{border-top:1px solid #ece8e1}
+#miniOptions button:after{content:'+';margin-left:auto;display:block;flex:none;width:32px;height:32px;border:1px solid #d9d4c8;border-radius:50%;text-align:center;font:20px/30px Arial}
+#miniOptions [aria-pressed=true]:after{background:#263126;content:'✓';color:white;font-size:16px}
+#miniOptions button:disabled{opacity:.6;cursor:default}
+#miniOptions strong{font:20px/1.1 Georgia,serif;display:block}
+#miniOptions small,#miniOptions p,#miniStatus{font:13px/1.4 Arial,sans-serif;color:#655f55;display:block;margin:4px 0 0}
+#miniOptions p{margin:18px 0}
+#miniChooser .mini-total{padding-top:7px;padding-bottom:16px;text-align:center}
+#miniAdd{display:block;width:100%;background:#253226;border:0;color:white;margin-top:9px;min-height:48px;font-weight:600;font-size:15px;border-radius:10px}
+#miniAdd:disabled{background:#e5e2d9;color:#645e53;cursor:default}
+@media(min-width:761px){
+ .mini-still img:first-child{left:calc(50% - 64px)}
+ .mini-still img:last-child{left:calc(50% + 64px)}
+}
+@media(max-width:760px){
+ #marketHome #miniBanner{min-height:174px;border-radius:15px}
+ .mini-invite{padding:18px 0 18px 16px;width:55%}
+ .mini-invite strong{font-size:clamp(23px,6.6vw,32px);max-width:12ch;margin:7px 0}
+ .mini-invite small{font-size:9px}
+ #miniBannerText{font-size:12px;max-width:21ch}
+ .mini-invite-action{margin-top:11px;font-size:13px}
+ .mini-still{width:45%}
+ .mini-still img:first-child{left:calc(50% - 31px)}
+ .mini-still img:last-child{left:calc(50% + 31px)}
+ #shelfTabs{display:grid;grid-template-columns:1fr .81fr 1.24fr;margin-top:6px;gap:4px}
+ #shelfTabs button{font-size:12px;padding:0 4px}
+ #marketFeatured .why-scent{font-size:12px}
+ #catalog .catalog-results-bar .catalog-count{width:100%;margin-top:6px}
+ #catalog .catalog-results-bar .mini-quick{margin:0}
+ #miniChooser{border-radius:16px;height:min(800px,94dvh)}
+ #miniChooser .mini-top,#miniPicks,#miniChooser .mini-tools,#miniOptions,#miniChooser .mini-total{padding-inline:14px}
+ #miniChooser .mini-top{padding-block:12px}
+ #miniHeading{font-size:clamp(22px,6.4vw,30px)}
+ #miniTabs button{font-size:12px;padding:6px 12px}
+ #miniPicks{gap:5px}
+ .mini-picked span{font-size:11px}
+ #miniStatus{font-size:12px}
+}
+@media(max-height:700px){
+ #miniChooser .mini-top{padding-block:6px}
+ #miniChooser .mini-top small{display:none}
+ .mini-empty,.mini-picked{min-height:64px}
+ .mini-picked img{height:42px;width:34px}
+ #miniQuery{margin:8px 0;height:40px}
+ #miniTabs{padding-bottom:5px}
+ #miniChooser .mini-total{padding-bottom:8px}
+}
+#cartActions #continueShopping{color:#394838}
+#cartActions #clearCart{color:#854535}
+#cartItems .cart-product-copy small{color:#544f47;opacity:1}
+.mini-picked img{clip-path:inset(20% 39% 14%);height:76px;width:auto;aspect-ratio:4/5}
+@media(max-height:700px){.mini-picked img{height:42px;width:auto}}
