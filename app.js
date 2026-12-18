@@ -392,6 +392,24 @@ function yadImageFallback(img,id,ml){
  img.dataset.fallbackApplied='1';img.parentElement?.querySelector('[data-yad-label]')?.remove();img.src=yadDigitalBottle(id,ml);
  const label=img.parentElement?.querySelector('.atelier-card-media-label');if(label)label.textContent='Визуализация';
 }
+// Atmosphere is illustrative. Product notes and the original size photos stay separate.
+function scentScene(f){
+ const notes=f.notes.toLowerCase();
+ const themes=[
+  [/чёрный перец|табачный лист|^кожа|древесные ноты|^кардамон/,'wood'],
+  [/маракуйя|ландыш/,'rose'],
+  [/слива|вишн|ягод|малин/,'plum'],
+  [/грейпфрут|апельсин|мандарин|персик|маракуйя|абрикос/,'sun'],
+  [/шафран|корица|ром|смол|амбра/,'spice'],
+  [/лаванда|фиалк/,'lavender'],
+  [/морские|водные|морская/,'sea'],
+  [/пион|роза|лилия|цветоч|фрези/,'rose'],
+  [/бергамот|лайм|лимон|юзу|цитр|базилик|зелёные|киви|груша/,'lime'],
+  [/ваниль|жасмин|мускус|белые цветы/,'cream'],
+  [/перец|сандал|кедр|табак|кожа|древес|кардамон/,'wood']
+ ];
+ return themes.find(([test])=>test.test(notes))?.[1]||({woody:'wood',floral:'rose',fresh:'sea',intense:'spice'})[f.family];
+}
 function photoMarkup(ml,id,priority=false){
  const f=fragrances.find(x=>x.id===id),asset=yadProductImage(id,ml);
  const loading=priority?'loading="eager" fetchpriority="high"':'loading="lazy"';
@@ -635,7 +653,7 @@ const unchanged=shownIds.length>0&&renderedCatalogIds.length===shownIds.length&&
 const toRender=unchanged?[]:append?shown.slice(renderedCatalogIds.length):shown;
 $('catalogCount').textContent=items.length===0?'Ничего не найдено':`Показано ${shown.length} из ${items.length} ароматов`;syncNoteOptions(items.length);syncCatalogFilterUI(items.length);
 const giftHighlight=$('giftCatalogHighlight');if(giftHighlight){const showGift=currentPage()==='catalog'&&!favoritesOnly&&!query&&family==='all'&&audience==='all'&&!activeScentNote&&sort==='default';giftHighlight.hidden=!showGift;if(showGift&&!giftHighlight.firstElementChild)giftHighlight.innerHTML=giftSetCardMarkup()}
-const markup=toRender.map((f,index)=>`<article class="product" data-card-detail="${f.id}"><div class="product-art scene-${f.family} " style="--glow:${f.glow}"><div class="scene-backdrop" aria-hidden="true"><i class="scene-light"></i><i class="scene-ridge ridge-one"></i><i class="scene-ridge ridge-two"></i><i class="scene-branch"></i><i class="scene-stone"></i><i class="scene-foreground"></i></div>${f.id==='bibliotheque'?'<span class="yad-new-fragrance-badge">НОВИНКА</span>':''}${photoMarkup(20,f.id,!append&&index<2)}<span class="atelier-card-volume" aria-label="Показанный объём">20 мл</span><span class="atelier-card-media-label" aria-label="Тип изображения">${yadMediaLabel(yadProductImage(f.id,20))}</span><div class="yad-product-bottle volume-20" aria-hidden="true"><div class="yad-cap"></div><div class="yad-collar"></div><div class="yad-glass"><div class="yad-tube"></div><div class="yad-label"><span>YAD PERFUME</span><strong>${safe(f.name)}</strong><small>EXTRAIT DE PARFUM<br><span class="bottle-volume">20 мл</span></small></div></div></div><button type="button" class="favorite-toggle" data-favorite="${f.id}" aria-pressed="${favorites.includes(f.id)}" aria-label="${favorites.includes(f.id)?'Убрать из избранного':'В избранное'}: ${safe(f.name)}">${favorites.includes(f.id)?'♥':'♡'}</button></div><div class="product-info"><a class="product-image-link" href="/fragrance/${f.id}" data-detail="${f.id}" aria-label="Подробнее об аромате ${safe(f.name)}">Подробнее об аромате ↗</a><div class="product-meta"><span class="product-audience" data-audience="${f.audience}">${audienceLabels[f.audience]}</span><span class="product-family">${fragranceFamilyLabels[f.family]||'Ароматический'}</span></div><h3><a class="product-detail-link" href="/fragrance/${f.id}" data-detail="${f.id}">${safe(f.name)}</a></h3><div class="product-aroma-notes" aria-label="Ноты аромата: ${safe(f.notes)}"><div class="product-note-tags">${f.notes.split(' · ').map(note=>`<span>${safe(note)}</span>`).join('')}</div></div><button type="button" class="product-compare" data-compare="${f.id}" aria-pressed="${comparedScents.includes(f.id)}">${comparedScents.includes(f.id)?"✓ В сравнении":"+ Сравнить"}</button><p class="product-price">${rub(prices[20])}</p><div class="product-volume-choice"><label for="size-${f.id}">Выберите объём</label><select aria-label="Объём ${safe(f.name)}" id="size-${f.id}">${Object.entries(prices).map(([ml,p])=>`<option value="${ml}" ${ml==='20'?'selected':''}>${ml} мл — ${rub(p)}</option>`).join('')}</select></div><button type="button" data-add="${f.id}" aria-label="В корзину: ${safe(f.name)}">В корзину</button></div></article>`).join('');
+const markup=toRender.map((f,index)=>`<article class="product" data-card-detail="${f.id}"><div data-atmosphere="${scentScene(f)}" class="product-art scene-${f.family} " style="--glow:${f.glow}"><div class="scene-backdrop" aria-hidden="true"><i class="scene-light"></i><i class="scene-ridge ridge-one"></i><i class="scene-ridge ridge-two"></i><i class="scene-branch"></i><i class="scene-stone"></i><i class="scene-foreground"></i></div>${f.id==='bibliotheque'?'<span class="yad-new-fragrance-badge">НОВИНКА</span>':''}${photoMarkup(20,f.id,!append&&index<2)}<span class="atelier-card-volume" aria-label="Показанный объём">20 мл</span><span class="atelier-card-media-label" aria-label="Тип изображения">Фотомакет</span><div class="yad-product-bottle volume-20" aria-hidden="true"><div class="yad-cap"></div><div class="yad-collar"></div><div class="yad-glass"><div class="yad-tube"></div><div class="yad-label"><span>YAD PERFUME</span><strong>${safe(f.name)}</strong><small>EXTRAIT DE PARFUM<br><span class="bottle-volume">20 мл</span></small></div></div></div><button type="button" class="favorite-toggle" data-favorite="${f.id}" aria-pressed="${favorites.includes(f.id)}" aria-label="${favorites.includes(f.id)?'Убрать из избранного':'В избранное'}: ${safe(f.name)}">${favorites.includes(f.id)?'♥':'♡'}</button></div><div class="product-info"><a class="product-image-link" href="/fragrance/${f.id}" data-detail="${f.id}" aria-label="Подробнее об аромате ${safe(f.name)}">Подробнее об аромате ↗</a><div class="product-meta"><span class="product-audience" data-audience="${f.audience}">${audienceLabels[f.audience]}</span><span class="product-family">${fragranceFamilyLabels[f.family]||'Ароматический'}</span></div><h3><a class="product-detail-link" href="/fragrance/${f.id}" data-detail="${f.id}">${safe(f.name)}</a></h3><div class="product-aroma-notes" aria-label="Ноты аромата: ${safe(f.notes)}"><div class="product-note-tags">${f.notes.split(' · ').map(note=>`<span>${safe(note)}</span>`).join('')}</div></div><button type="button" class="product-compare" data-compare="${f.id}" aria-pressed="${comparedScents.includes(f.id)}">${comparedScents.includes(f.id)?"✓ В сравнении":"+ Сравнить"}</button><p class="product-price">${rub(prices[20])}</p><div class="product-volume-choice"><label for="size-${f.id}">Выберите объём</label><select aria-label="Объём ${safe(f.name)}" id="size-${f.id}">${Object.entries(prices).map(([ml,p])=>`<option value="${ml}" ${ml==='20'?'selected':''}>${ml} мл — ${rub(p)}</option>`).join('')}</select></div><button type="button" data-add="${f.id}" aria-label="В корзину: ${safe(f.name)}">В корзину</button></div></article>`).join('');
 const holder=$('products');if(append){holder.insertAdjacentHTML('beforeend',markup)}else if(!unchanged){holder.innerHTML=markup||(currentPage()==='favorites'&&!favorites.length
  ?'<div class="catalog-empty"><h3>Здесь будут ваши любимые ароматы</h3><p>Нажмите на сердце рядом с ароматом, чтобы сохранить его.</p><a href="/catalog" data-editorial-catalog>Открыть каталог</a></div>'
  :'<div class="catalog-empty"><h3>Ароматы не найдены</h3><p>Попробуйте другое название или сбросьте фильтры.</p><button type="button" data-reset-catalog>Сбросить фильтры</button></div>')}
@@ -689,11 +707,12 @@ function syncBottle(select){
   const done=()=>{
    if(finished||photo.dataset.requestSequence!==request)return;finished=true;
    photo.hidden=false;photo.dataset.volume=String(ml);
+   if(fallback)photo.dataset.fallbackApplied='1';else delete photo.dataset.fallbackApplied;
    photo.alt=(fallback?'Визуализация':yadMediaLabel(asset))+' YAD '+(fragrances.find(f=>f.id===id)?.name||id)+', '+ml+' мл';
    art.classList.add('has-volume-photo');
    art.setAttribute('aria-label',photo.alt);
    const badge=card.querySelector('.atelier-card-media-label');
-   if(badge)badge.textContent=fallback?'Визуализация':yadMediaLabel(asset);
+   if(badge)badge.textContent=ml===20&&!fallback?'Фотомакет':fallback?'Визуализация':yadMediaLabel(asset);
    card.querySelector('[data-yad-label]')?.remove();
    art.insertAdjacentHTML('beforeend',yadMockupLabel(id,ml));
    requestAnimationFrame(()=>{
@@ -1109,7 +1128,7 @@ $('fragranceDetail').addEventListener('click',e=>{
 
 function renderMarketHome(){
  const featured=['bibliotheque','imagination','tygar','kirke'].map(id=>fragrances.find(f=>f.id===id));
- $('marketFeatured').innerHTML=featured.map(f=>`<article class="market-card"><a href="/fragrance/${f.id}" data-market-detail="${f.id}" class="market-card-photo scene-${f.family}" style="--glow:${f.glow}" aria-label="Открыть ${safe(f.name)}">${photoMarkup(20,f.id)}<div class="market-mini-bottle"><span>YAD</span><small>${safe(f.name)}</small></div></a><div class="market-card-copy"><span>${fragranceFamilyLabels[f.family]} · ${audienceLabels[f.audience]}</span><a href="/fragrance/${f.id}" data-market-detail="${f.id}">${safe(f.name)}</a><div class="market-card-bottom"><strong>от ${rub(prices[6])}</strong><button type="button" data-market-add="${f.id}" aria-label="Выбрать объём ${safe(f.name)}">→</button></div></div></article>`).join('');
+ $('marketFeatured').innerHTML=featured.map(f=>`<article class="market-card"><a href="/fragrance/${f.id}" data-market-detail="${f.id}" data-atmosphere="${scentScene(f)}" class="market-card-photo scene-${f.family}" style="--glow:${f.glow}" aria-label="Открыть ${safe(f.name)}">${photoMarkup(20,f.id)}<div class="market-mini-bottle"><span>YAD</span><small>${safe(f.name)}</small></div></a><div class="market-card-copy"><span>${fragranceFamilyLabels[f.family]} · ${audienceLabels[f.audience]}</span><a href="/fragrance/${f.id}" data-market-detail="${f.id}">${safe(f.name)}</a><div class="market-card-bottom"><strong>от ${rub(prices[6])}</strong><button type="button" data-market-add="${f.id}" aria-label="Выбрать объём ${safe(f.name)}">→</button></div></div></article>`).join('');
 }
 function marketCatalog(family='all',audience='all',query='',note=''){
  navigate('catalog',{list:{family,audience,query,note}});
