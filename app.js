@@ -396,6 +396,8 @@ function yadImageFallback(img,id,ml){
 function scentScene(f){
  const notes=f.notes.toLowerCase();
  const themes=[
+  [/чёрный перец|табачный лист|^кожа|древесные ноты|^кардамон/,'wood'],
+  [/маракуйя|ландыш/,'rose'],
   [/слива|вишн|ягод|малин/,'plum'],
   [/грейпфрут|апельсин|мандарин|персик|маракуйя|абрикос/,'sun'],
   [/шафран|корица|ром|смол|амбра/,'spice'],
