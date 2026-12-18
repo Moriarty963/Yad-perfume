@@ -229,6 +229,14 @@
    const info=document.createElement('p');
    info.textContent='От 500 ₽ за 6 мл. Чтобы сравнить ещё раз, откройте «Подбор».';
    list.after(info);
+   if(window.YadSelection){
+    const tryAll=document.createElement('button');
+    tryAll.type='button';
+    tryAll.className='mini-guide';
+    tryAll.textContent='Попробовать 3 × 6 мл · 990 ₽';
+    tryAll.onclick=()=>{panel.close();window.YadSelection.open(results().map(f=>f.id))};
+    info.after(tryAll);
+   }
   }
   panel.querySelector('[data-close]').onclick=()=>panel.close();
   if(step){
