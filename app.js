@@ -348,8 +348,8 @@ function yadProductImage(id,ml){
  const slug=YAD_PHOTO_SLUGS[id]||id;
  const studio=f&&Object.prototype.hasOwnProperty.call(prices,ml)?'/assets/studio/'+slug+'-'+ml+'ml.webp?v=20261104-2':null;
  const photo=yadPhotoManifest(id,ml)?.main;
- const original=id==='imagination'&&!!photo;
- return {src:studio||photo||yadDigitalBottle(id,ml),isPhoto:original,isComposite:!!studio&&!original,isMockup:false};
+ const original=id==='imagination'&&Number(ml)===20&&!!photo;
+ return {src:original?photo:studio||photo||yadDigitalBottle(id,ml),isPhoto:original,isComposite:!!studio&&!original,isMockup:false};
 }
 function yadMediaLabel(asset){return asset.isPhoto?'Фото флакона':asset.isComposite?'Фотомакет':'Визуализация'}
 const YAD_MOCKUP_LABEL_LAYOUT={
@@ -960,7 +960,7 @@ $('orderReceipt').addEventListener('click',async event=>{
  notify(copied?(copyNumber?'Номер заказа скопирован':'Состав заказа скопирован'):'Не получилось скопировать. Попробуйте ещё раз.');
 });
 let focusBeforeCart=null;function openCart(){navigate('cart')}
-function closeCart(){if(currentPage()==='cart'){navigate('catalog');return}$('overlay').hidden=true;$('drawer').classList.remove('open');$('drawer').setAttribute('aria-hidden','true');document.body.classList.remove('cart-open');const focusTarget=focusBeforeCart?.isConnected?focusBeforeCart:$('cartButton');focusTarget.focus()}
+function closeCart(){if(currentPage()==='cart'){goBackToShop();return}$('overlay').hidden=true;$('drawer').classList.remove('open');$('drawer').setAttribute('aria-hidden','true');document.body.classList.remove('cart-open');const focusTarget=focusBeforeCart?.isConnected?focusBeforeCart:$('cartButton');focusTarget.focus()}
 function syncAudienceButtons(){const current=$('audience').value;document.querySelectorAll('#catalogAudiences [data-audience], #catalogQuickAudiences [data-audience]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.audience===current)))}
 function selectAudience(value){if(!['all','men','women','unisex'].includes(value))return;$('audience').value=value;syncAudienceButtons();renderProducts()}
 for(const id of ['catalogAudiences','catalogQuickAudiences']){
@@ -1194,11 +1194,11 @@ function navigate(page,{list}={}){
  }
  rememberShopScroll();
  const state={page:next,entry:newEntryId(),list};
- if(next==='gift-set'||next.startsWith('fragrance/')){
-  if(origin==='home'||isShopList(origin)){
+ if(next==='cart'||next==='gift-set'||next.startsWith('fragrance/')){
+  if((origin==='home'&&next!=='cart')||isShopList(origin)){
    state.returnPage=origin;
    state.returnDepth=1;
-  }else if(origin.startsWith('fragrance/')&&history.state?.returnDepth){
+  }else if((origin.startsWith('fragrance/')||origin==='gift-set')&&history.state?.returnDepth&&(next!=='cart'||isShopList(history.state.returnPage))){
    state.returnPage=history.state.returnPage;
    state.returnDepth=history.state.returnDepth+1;
   }
@@ -1220,6 +1220,8 @@ window.addEventListener('popstate',()=>{
 // Native Telegram back arrow complements the existing bottom navigation.
 // Keep purchase/cart behavior identical to the regular web storefront.
 window.YadMiniApp?.setBackHandler(()=>{
+ const guide=document.getElementById('scent-guide');
+ if(guide?.open){guide.close();return}
  if(closeGiftPicker())return;
  if(!$('catalogFilterLayer').hidden){closeCatalogFilters();return}
  if(!$('compareOverlay').hidden){closeCompareDialog();return}
@@ -1227,7 +1229,7 @@ window.YadMiniApp?.setBackHandler(()=>{
  if(page==='gift-set'||page.startsWith('fragrance/'))goBackToShop();
  else if(page==='cart'){
   if(checkoutStep==='details'){setCheckoutStep('review');$('cartContinueCheckout').focus({preventScroll:true});}
-  else navigate('catalog');
+  else goBackToShop();
  }
  else navigate('home');
 });
@@ -1242,7 +1244,7 @@ $('cartBackToReview').addEventListener('click',()=>{
  setCheckoutStep('review');
  $('cartContinueCheckout').focus({preventScroll:true});
 });
-$('continueShopping').addEventListener('click',()=>navigate('catalog'));$('clearCart').addEventListener('click',()=>{if(!cart.length)return;if(!window.confirm('Удалить все товары из корзины?'))return;cart=[];persist();$('status').textContent='Корзина очищена.';notify('Корзина очищена')});$('closeCart').addEventListener('click',closeCart);$('overlay').addEventListener('click',closeCart);document.addEventListener('keydown',e=>{if(!$('drawer').classList.contains('open')||currentPage()==='cart')return;if(e.key==='Escape'){e.preventDefault();closeCart();return}if(e.key==='Tab'){const nodes=[...$('drawer').querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),a[href]')].filter(el=>el.getClientRects().length);if(!nodes.length)return;const first=nodes[0],last=nodes[nodes.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});
+$('continueShopping').addEventListener('click',goBackToShop);$('clearCart').addEventListener('click',()=>{if(!cart.length)return;if(!window.confirm('Удалить все товары из корзины?'))return;cart=[];persist();$('status').textContent='Корзина очищена.';notify('Корзина очищена')});$('closeCart').addEventListener('click',closeCart);$('overlay').addEventListener('click',closeCart);document.addEventListener('keydown',e=>{if(!$('drawer').classList.contains('open')||currentPage()==='cart')return;if(e.key==='Escape'){e.preventDefault();closeCart();return}if(e.key==='Tab'){const nodes=[...$('drawer').querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),a[href]')].filter(el=>el.getClientRects().length);if(!nodes.length)return;const first=nodes[0],last=nodes[nodes.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});
 $('cartItems').addEventListener('click',event=>{
  const button=event.target.closest('[data-remove],[data-increase]');
  if(!button)return;
