@@ -45,6 +45,14 @@ module.exports=async(req,res)=>{
  }
  const sql=neon(process.env.DATABASE_URL);
  try{
+  if(req.method==='GET'&&req.query.action==='demand'){
+   const items=await sql`SELECT line->>'id' AS id, line->>'ml' AS ml,
+     line->'scents' AS scents, SUM((line->>'qty')::int)::int AS qty
+    FROM yad_orders o CROSS JOIN LATERAL jsonb_array_elements(o.items::jsonb) AS line
+    WHERE o.created_at >= now()-interval '30 days' AND o.status <> 'cancelled'
+    GROUP BY 1,2,3`;
+   return res.status(200).json({items});
+  }
   if(req.method==='POST'&&req.query.action==='telegram-retry'){
    await ensureTelegramTables(sql);
    const b=typeof req.body==='string'?JSON.parse(req.body):req.body||{};
