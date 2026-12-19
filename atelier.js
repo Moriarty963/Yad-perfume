@@ -189,6 +189,85 @@
   const score=f=>Number(notes(f).includes(n))*10+Number(f.family===b)*5+Number(f.audience===answers[0]);
   return candidates().sort((x,y)=>score(y)-score(x)).slice(0,3);
  }
+ // Interpret a short request locally. Every matched preference is shown back to the reader.
+ function interpret(text){
+  const rules=[
+   [/^муж|^него$/, 'Мужские',f=>f.audience==='men'],
+   [/^жен|^нее$/, 'Женские',f=>f.audience==='women'],
+   [/^унисекс/,'Унисекс',f=>f.audience==='unisex'],
+   [/^свеж|^легк|^лет[аоу]|^жар|^прохлад/,'Свежие',f=>f.family==='fresh'],
+   [/^насыщ|^интенсив|^вечер|^зим|^тепл/,'Насыщенные',f=>f.family==='intense'],
+   [/^дерев|^древес/,'Древесные',f=>f.family==='woody'],
+   [/^цветоч|^цветы/,'Цветочные',f=>f.family==='floral'],
+   [/^цитрус|^морск|^водн|^прян|^фрукт|^слад|^сахар/,'',null]
+  ];
+  const roots=['ванил','бергамот','кедр','перец','перц','мускус','табак','табач','кож','роза','розы','розу','розов','амбр','грейпфрут','жасмин','пачули','цитрон','имбир','чаи','чая','нероли','лимон','лаванд','вишн','сандал','уд','мед','кардамон','пион','мандарин','шафран','ветивер'];
+  const tokens=foldScent(text).split(' ');
+  const preferences=new Map();
+  let negative=false;
+  for(const word of tokens){
+   if(['без','не','кроме','исключить'].includes(word)){negative=true;continue}
+   if(['но','хочу','с','нравится','люблю'].includes(word)){
+    if(!['люблю','нравится','хочу'].includes(word))negative=false;
+    continue;
+   }
+   if(word.startsWith('неслад'))negative=true;
+   const rule=rules.find(([re])=>re.test(word.replace(/^неслад/,'слад')));
+   let label=rule?.[1],test=rule?.[2];
+   if(rule&&!test){
+    const facet=facets.find(([k])=>k===(/^цитрус/.test(word)?'Цитрусы':/^морск|^водн/.test(word)?'Море':/^прян/.test(word)?'Пряности':/^фрукт/.test(word)?'Фрукты':'Сладость'));
+    label=facet[0];test=f=>f.notes.split(' · ').some(n=>facet[1].test(foldScent(n)));
+   }else if(!rule){
+    const stem=roots.find(root=>root==='уд'?/^уд(а|ом)?$/.test(word):word.startsWith(root));
+    if(!stem)continue;
+    const base=stem.startsWith('роз')?'роз':stem.startsWith('таб')?'таба':stem==='чая'?'чаи':stem==='перц'?'перец':stem;
+    label=word;
+    test=f=>foldScent(f.notes).split(' ').some(n=>base==='уд'?n===base:n.startsWith(base));
+   }
+   preferences.set(label,{label,test,negative});
+   if(!['и','или'].includes(tokens[tokens.indexOf(word)+1]))negative=false;
+  }
+  const filters=Array.from(preferences.values());
+  const pool=filters.length?fragrances.filter(f=>filters.every(p=>p.test(f)!==p.negative)).slice(0,3):[];
+  return {pool,filters};
+ }
+ function personalGuide(){
+  panel.innerHTML=`<header><span>YAD　/　ПОДБОР</span><button aria-label="Закрыть" data-close>×</button></header>
+   <h2 id="guide-title">Какой аромат ищете?</h2>
+   <form id="perfumerForm"><input type="search" aria-label="Пожелания к аромату" maxlength="160" placeholder="Свежий мужской без ванили" required><button>Найти</button></form>
+   <div class="brief-examples"><button>Цитрусы и чай</button><button>Древесный без табака</button><button>Цветочный с мускусом</button></div>
+   <p role="status" id="briefSummary">Подбор по нотам, семейству и категории из каталога. Можно исключить ноту словом «без».</p>
+   <div class="guide-list"></div><footer><button data-back>← К трём вопросам</button></footer>`;
+  panel.querySelector('[data-close]').onclick=()=>panel.close();
+  panel.querySelector('[data-back]').onclick=()=>{answers=[];draw()};
+  const form=panel.querySelector('form'),input=form.querySelector('input'),list=panel.querySelector('.guide-list');
+  form.onsubmit=e=>{
+   e.preventDefault();input.blur();
+   const {pool,filters}=interpret(input.value);
+   list.replaceChildren();panel.querySelector('.mini-guide')?.remove();
+   const summary=filters.map(p=>(p.negative?'исключаем · ':'')+p.label).join(' / ');
+   panel.querySelector('#briefSummary').textContent=!filters.length?'Уточните ноту, семейство или категорию. Например, «свежий с бергамотом».':
+    'Учтено по каталогу — '+summary+(pool.length?'':'. Совпадений нет. Попробуйте убрать одно условие.');
+   for(const f of pool){
+    const entry=document.createElement('button');
+    entry.innerHTML='<span>'+safe(f.name)+'<small>'+safe(groups[1][f.family]+' · '+groups[0][f.audience])+'<br>'+safe(f.notes)+'</small></span>';
+    entry.onclick=()=>{panel.close();navigate('fragrance/'+f.id)};
+    list.append(entry);
+   }
+   if(pool.length===3&&window.YadSelection){
+    const trio=document.createElement('button');
+    trio.className='mini-guide';trio.textContent='Попробовать 3 × 6 мл · '+rub(discoveryPrice);
+    trio.onclick=()=>{panel.close();window.YadSelection.open(pool.map(f=>f.id))};
+    list.after(trio);
+   }
+   panel.scrollTop=0;
+  };
+  panel.querySelectorAll('.brief-examples button').forEach(button=>button.onclick=()=>{
+   input.value=button.textContent;form.requestSubmit();
+  });
+  input.focus({preventScroll:true});
+  panel.scrollTop=0;
+ }
  function draw(){
   const step=answers.length;
   panel.innerHTML='<header><span>YAD　/　'+(step<3?'ШАГ '+(step+1)+' ИЗ 3':'КОЛЛЕКЦИЯ')+'</span><button aria-label="Закрыть" data-close>×</button></header>'+
@@ -214,6 +293,11 @@
    el.append(label);
    el.onclick=action;
    list.append(el);
+  }
+  if(step===0){
+   const ask=document.createElement('button');
+   ask.type='button';ask.className='brief-start';ask.textContent='Описать своими словами →';
+   ask.onclick=personalGuide;list.before(ask);
   }
   if(step<3)for(const [id,title] of choices(step)){
    row(title,step===1?hints[id]:'',()=>{answers.push(id);draw()});

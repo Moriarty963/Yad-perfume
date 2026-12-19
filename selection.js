@@ -181,6 +181,7 @@
    ids.map(id=>'<i data-atmosphere="'+scentScene(byId.get(id))+'"></i>').join('')+'</span><span><strong>'+name+'</strong><small>'+safe(giftSetNames(ids))+'</small></span></button>').join('');
  }
  function renderPicks(){
+  const previous=new Set([...$('miniPicks').querySelectorAll('[data-drop]')].map(e=>e.dataset.drop));
   $('miniPicks').innerHTML=Array.from({length:3},(_,i)=>{
    const f=byId.get(selected[i]);
    return f?'<button type="button" class="mini-picked" data-atmosphere="'+scentScene(f)+'" data-drop="'+f.id+'" aria-label="Убрать '+safe(f.name)+'">'+

@@ -64,7 +64,7 @@ button.primary{background:#2b2925;color:#fff;border-color:#2b2925}
 @media(max-width:550px){.telegram-delivery{flex-direction:column;align-items:flex-start}.telegram-delivery button{width:100%;margin:3px 0 0}}
 </style></head>
 <body><main><header><div class="logo">YAD</div><button id="logout" hidden>Выйти</button></header><section id="login" class="login"><h1>Управление заказами</h1><p class="muted">Закрытая панель YAD</p><form id="loginForm"><input type="password" id="password" autocomplete="current-password" placeholder="Пароль администратора" required minlength="12"><button class="primary" type="submit">Войти</button></form><p id="loginStatus" class="error" role="status"></p></section>
-<section id="dashboard" hidden><h1>Заказы</h1><p class="muted">Заказы YAD · Москва (UTC+3) · доступ только администратору</p><div class="metrics"><div class="metric"><span class="muted">Сегодня · заказы</span><strong id="todayCount">0</strong></div><div class="metric"><span class="muted">Сегодня · сумма</span><strong id="todaySum">0 ₽</strong></div><div class="metric"><span class="muted">За 7 дней · сумма заявок</span><strong id="weekSum">0 ₽</strong></div><div class="metric"><span class="muted">Новые · требуют внимания</span><strong id="newCount">0</strong></div></div><section class="admin-telegram"><div><strong>Telegram · уведомления и управление</strong><p id="telegramAdminStatus" role="status" aria-live="polite">Проверяем подключение...</p><p class="admin-telegram-tip">Администратору: откройте бот в личном чате и отправьте <code>/admin</code> — появится меню заказов.</p><a id="telegramAdminBotLink" class="admin-telegram-bot-link" hidden target="_blank" rel="noopener noreferrer">Открыть Telegram-бота ↗</a></div><div class="admin-telegram-actions"><button id="telegramAdminRefresh" type="button">Проверить</button><button id="telegramAdminEnable" type="button" hidden>Активировать бота</button></div></section><div class="toolbar"><span id="summary" class="muted"></span><button id="refresh">Обновить</button></div><div class="controls"><input id="searchOrders" type="search" placeholder="Номер, имя, контакт, адрес" aria-label="Поиск заказов"><select id="filterStatus" aria-label="Фильтр по статусу"><option value="all">Все статусы</option><option value="new">Новые</option><option value="confirmed">Подтверждённые</option><option value="paid">Оплачен</option><option value="shipped">Отправленные</option><option value="completed">Завершённые</option><option value="cancelled">Отменённые</option></select></div><p id="message" role="status" aria-live="polite"></p><div id="orders" class="orders"></div><div class="pager"><button id="prevPage" type="button">← Назад</button><span id="pageLabel" class="muted"></span><button id="nextPage" type="button">Дальше →</button></div><p class="admin-footnote">Суммы показывают стоимость заявок, а не фактически полученную оплату. Статус «Оплачен» ставьте только после подтверждения поступления денег.</p></section></main>
+<section id="dashboard" hidden><h1>Заказы</h1><p class="muted">Заказы YAD · Москва (UTC+3) · доступ только администратору</p><div class="metrics"><div class="metric"><span class="muted">Сегодня · заказы</span><strong id="todayCount">0</strong></div><div class="metric"><span class="muted">Сегодня · сумма</span><strong id="todaySum">0 ₽</strong></div><div class="metric"><span class="muted">За 7 дней · сумма заявок</span><strong id="weekSum">0 ₽</strong></div><div class="metric"><span class="muted">Новые · требуют внимания</span><strong id="newCount">0</strong></div></div><details id="demand" style="padding:18px;margin:16px 0;background:#fff;border-radius:14px"><summary style="cursor:pointer;font-weight:bold">Популярные ароматы и объёмы за 30 дней</summary><p class="muted">До шести лидеров в каждой группе по числу флаконов. Учитываются все заявки за 30 дней, кроме отменённых. Оба вида наборов считаются по составу.</p><div id="demandStats" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:18px;overflow:auto"></div></details><section class="admin-telegram"><div><strong>Telegram · уведомления и управление</strong><p id="telegramAdminStatus" role="status" aria-live="polite">Проверяем подключение...</p><p class="admin-telegram-tip">Администратору: откройте бот в личном чате и отправьте <code>/admin</code> — появится меню заказов.</p><a id="telegramAdminBotLink" class="admin-telegram-bot-link" hidden target="_blank" rel="noopener noreferrer">Открыть Telegram-бота ↗</a></div><div class="admin-telegram-actions"><button id="telegramAdminRefresh" type="button">Проверить</button><button id="telegramAdminEnable" type="button" hidden>Активировать бота</button></div></section><div class="toolbar"><span id="summary" class="muted"></span><button id="refresh">Обновить</button></div><div class="controls"><input id="searchOrders" type="search" placeholder="Номер, имя, контакт, адрес" aria-label="Поиск заказов"><select id="filterStatus" aria-label="Фильтр по статусу"><option value="all">Все статусы</option><option value="new">Новые</option><option value="confirmed">Подтверждённые</option><option value="paid">Оплачен</option><option value="shipped">Отправленные</option><option value="completed">Завершённые</option><option value="cancelled">Отменённые</option></select></div><p id="message" role="status" aria-live="polite"></p><div id="orders" class="orders"></div><div class="pager"><button id="prevPage" type="button">← Назад</button><span id="pageLabel" class="muted"></span><button id="nextPage" type="button">Дальше →</button></div><p class="admin-footnote">Суммы показывают стоимость заявок, а не фактически полученную оплату. Статус «Оплачен» ставьте только после подтверждения поступления денег.</p></section></main>
 <script src="/catalog-data.js"></script><script>
 
 const $=id=>document.getElementById(id);
@@ -106,7 +106,42 @@ function drawMetrics(){
  $('weekSum').textContent=money(overview.week_sum);
  $('newCount').textContent=Number(overview.new_count)||0;
 }
+async function showDemand(){
+ const target=$('demandStats');
+ target.textContent='Считаем флаконы…';
+ try{
+  const {items}=await request('/api/admin?action=demand');
+  const solo=new Map(),sets=new Map(),sizes=new Map();
+  function count(group,key,qty){group.set(key,(group.get(key)||0)+qty)}
+  for(const item of items){
+   const qty=Number(item.qty);
+   if(!(qty>0))continue;
+   if(['discovery','gift-set'].includes(item.id)){
+    for(const id of item.scents||[])count(sets,id,qty);
+   }else{
+    count(solo,item.id,qty);
+    if(Number(item.ml)>0)count(sizes,item.ml+' мл',qty);
+   }
+  }
+  target.replaceChildren();
+  for(const [title,group] of [['По отдельности',solo],['В составе наборов',sets],['Объёмы вне наборов',sizes]]){
+   const section=document.createElement('div');
+   const label=document.createElement('strong');label.textContent=title;section.append(label);
+   const rows=[...group].sort((a,b)=>b[1]-a[1]).slice(0,6);
+   for(const [key,n] of rows){
+    const row=document.createElement('p');
+    row.textContent=(catalogNames.get(key)||key)+' · '+n+' шт.';
+    row.style.cssText='padding:6px 0;margin:4px 0;border-bottom:2px solid #c8b698;width:'+n/rows[0][1]*100+'%;white-space:nowrap';
+    section.append(row);
+   }
+   if(!rows.length)section.append(document.createElement('br'),'Нет данных');
+   target.append(section);
+  }
+ }catch{target.textContent='Не удалось загрузить отчёт. Закройте и откройте его ещё раз.'}
+}
+$('demand').ontoggle=()=>{if($('demand').open)showDemand()};
 function renderOrders(){
+ if($('demand').open)showDemand();
  drawMetrics();
  const count=cachedOrders.length;
  $('summary').textContent='Показано '+count+' · всего заявок: '+(Number(overview.all_count)||0);
