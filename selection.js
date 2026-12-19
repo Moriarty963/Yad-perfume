@@ -109,21 +109,93 @@
   $('miniBannerText').textContent=(n?'Выбрано '+n+' из 3':'Три флакона по 6 мл')+' · '+rub(discoveryPrice);
   document.querySelector('.mini-invite-action').textContent=(n?'Продолжить выбор':'Собрать набор')+' →';
  }
+ const ideas=[
+  {name:'Цитрус и море',ids:['imagination','tygar','acqua']},
+  {name:'Цветы и фрукты',ids:['kirke','eclat','devils-intrigue']},
+  {name:'Тёплый вечер',ids:['baccarat','lost-cherry','happiness']}
+ ].filter(group=>validMinis(group.ids));
+ const review=$('miniReview'),tools=panel.querySelector('.mini-tools');
+ function showReview(ready){
+  panel.classList.toggle('mini-ready',ready);
+  tools.hidden=ready;
+  options.hidden=ready;
+  review.hidden=!ready;
+  $('miniShareBar').hidden=!ready;
+  $('miniUrl').hidden=true;
+  $('miniFeedback').textContent='';
+  $('miniHeading').textContent=ready?'Ваша тройка':'Три аромата на пробу';
+  if(!ready)return;
+  const quantity=editing?.qty||1;
+  const shipping=cartDeliveryFee(editing?cart:[...cart,{id:'discovery',ml:0,qty:1}]);
+  const total=cart.reduce((sum,x)=>sum+x.price*x.qty,0)+(editing?0:discoveryPrice);
+  const rest=total-discoveryPrice*quantity;
+  review.innerHTML=selected.map(id=>{
+   const f=byId.get(id);
+   return '<button type="button" class="mini-swap" data-swap="'+id+'" aria-label="Заменить '+safe(f.name)+'"><span><strong>'+safe(f.name)+'</strong><small>'+safe(f.notes)+'</small></span><span>Заменить</span></button>';
+  }).join('')+
+   '<div class="mini-bill"><div><span>Набор 3 × 6 мл'+(quantity>1?' × '+quantity:'')+'</span><span>'+rub(discoveryPrice*quantity)+'</span></div>'+
+   (rest?'<div><span>Другие товары</span><span>'+rub(rest)+'</span></div>':'')+
+   '<div><span>Доставка</span><span>'+(shipping?rub(shipping):'Бесплатно')+'</span></div>'+
+   '<div><b>Всего с доставкой</b><b>'+rub(total+shipping)+'</b></div></div>';
+  review.scrollTop=0;
+ }
+ function sharedUrl(){
+  const url=new URL('/',location.origin);
+  url.searchParams.set('set','discovery');
+  url.searchParams.set('scents',selected.join(','));
+  return url.href;
+ }
+ async function share(copyOnly){
+  if(!validMinis(selected))return;
+  const url=sharedUrl();
+  const payload={title:'YAD · Три аромата на пробу',text:giftSetNames(selected)+' — 3 × 6 мл за '+rub(discoveryPrice),url};
+  if(!copyOnly&&navigator.share){
+   try{await navigator.share(payload);return}
+   catch(e){if(e.name==='AbortError')return}
+  }
+  try{
+   await navigator.clipboard.writeText(url);
+   if(panel.open&&sharedUrl()===url)$('miniFeedback').textContent='Ссылка скопирована';
+  }catch{
+   if(!panel.open||sharedUrl()!==url)return;
+   const field=$('miniUrl');
+   field.value=url;field.hidden=false;field.focus();field.select();
+   $('miniFeedback').textContent='Выделите ссылку и скопируйте её';
+  }
+ }
+ $('miniShare').onclick=()=>share(false);
+ $('miniCopy').onclick=()=>share(true);
+ $('miniShare').hidden=!navigator.share;
+ review.onclick=e=>{
+  const button=e.target.closest('[data-swap]');
+  if(!button)return;
+  source='all';
+  query.value='';
+  selected=selected.filter(id=>id!==button.dataset.swap);
+  if(!editing&&!autoFill)save(draftKey,selected,true);
+  renderOptions();
+  query.focus({preventScroll:true});
+ };
+ function renderIdeas(){
+  options.innerHTML=ideas.map(({name,ids},i)=>'<button type="button" data-idea="'+i+'"><span class="idea-art" aria-hidden="true">'+
+   ids.map(id=>'<i data-atmosphere="'+scentScene(byId.get(id))+'"></i>').join('')+'</span><span><strong>'+name+'</strong><small>'+safe(giftSetNames(ids))+'</small></span></button>').join('');
+ }
  function renderPicks(){
   $('miniPicks').innerHTML=Array.from({length:3},(_,i)=>{
    const f=byId.get(selected[i]);
-   return f?'<button type="button" class="mini-picked" data-drop="'+f.id+'" aria-label="Убрать '+safe(f.name)+'">'+
+   return f?'<button type="button" class="mini-picked" data-atmosphere="'+scentScene(f)+'" data-drop="'+f.id+'" aria-label="Убрать '+safe(f.name)+'">'+
     '<img src="'+safe(yadProductImage(f.id,6).src)+'" alt=""><span>'+safe(f.name)+'</span><b aria-hidden="true">×</b></button>':
     '<span class="mini-empty"><b>0'+(i+1)+'</b><span>6 мл</span></span>';
   }).join('');
   $('miniPicks').querySelectorAll('img').forEach(img=>img.onerror=()=>{img.hidden=true});
   const ready=validMinis(selected);
+  showReview(ready);
   submit.disabled=!ready;
   submit.textContent=(editing?'Сохранить состав':'В корзину')+' · '+rub(discoveryPrice);
   status.textContent=ready?(editing&&editing.qty>1?'Состав изменится для всех наборов этой позиции.':
    '3 × 6 мл · '+rub(discoveryPrice)+' вместо '+rub(3*prices[6])+' по отдельности'):
    'Выбрано '+selected.length+' из 3. Выберите три разных аромата.';
-  options.querySelectorAll('button').forEach(b=>{
+  options.querySelectorAll('[data-scent]').forEach(b=>{
    const picked=selected.includes(b.dataset.scent);
    b.setAttribute('aria-pressed',String(picked));
    b.disabled=!picked&&ready;
@@ -131,6 +203,9 @@
  }
  function renderOptions(){
   $('miniTabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.miniSource===source)));
+  if(source==='ideas'){
+   renderIdeas();options.scrollTop=0;renderPicks();return;
+  }
   const terms=foldScent(query.value).split(/\s+/).filter(Boolean);
   const shortlist=source==='suggested'?uniqueIds([...favorites.slice().reverse(),...viewed(),...recommendations().map(x=>x.item.id)]):[];
   const pool=source==='loved'?uniqueIds(favorites.slice().reverse()).map(id=>byId.get(id)):
@@ -170,7 +245,7 @@
   if(selected.includes(id))selected=selected.filter(x=>x!==id);
   else if(byId.has(id)&&selected.length<3)selected.push(id);
   if(!editing&&!autoFill)save(draftKey,selected,true);
-  if(query.value){query.value='';renderOptions()}else renderPicks();
+  if(query.value||source!=='all'){query.value='';if(!validMinis(selected)&&source==='ideas')source='all';renderOptions()}else renderPicks();
  }
  $('miniClose').onclick=()=>panel.close();
  panel.addEventListener('close',banner);
@@ -178,11 +253,18 @@
   const el=e.target.closest('[data-drop]');if(el){toggle(el.dataset.drop);$('miniHeading').focus({preventScroll:true})}
  };
  options.onclick=e=>{
+  const idea=e.target.closest('[data-idea]');
+  if(idea){
+   selected=ideas[Number(idea.dataset.idea)].ids.slice();
+   source='all';
+   if(!editing&&!autoFill)save(draftKey,selected,true);
+   renderOptions();$('miniHeading').focus({preventScroll:true});return;
+  }
   const el=e.target.closest('[data-scent]');if(!el)return;
   query.blur();toggle(el.dataset.scent);
   if(validMinis(selected))submit.focus({preventScroll:true});
  };
- query.oninput=renderOptions;
+ query.oninput=()=>{if(source==='ideas')source='all';renderOptions()};
  query.onkeydown=e=>{
   if(e.key==='Enter'&&!e.isComposing){
    e.preventDefault();
@@ -193,6 +275,7 @@
  $('miniTabs').onclick=e=>{
   const el=e.target.closest('[data-mini-source]');if(!el)return;
   source=el.dataset.miniSource;query.value='';renderOptions();
+  if(source==='ideas'&&selected.length)status.textContent='Готовая тройка заменит текущий выбор.';
  };
  document.addEventListener('click',e=>{
   const editButton=e.target.closest('[data-edit-minis]');
@@ -230,5 +313,13 @@
  window.YadSelection={open,edit,sync};
  sync(currentPage());
  // Direct entry for links shared by the shop.
- if(currentPage()==='home'&&new URLSearchParams(location.search).get('set')==='discovery')open();
+ const params=new URLSearchParams(location.search);
+ if(currentPage()==='home'&&params.get('set')==='discovery'){
+  const ids=(params.get('scents')||'').split(',');
+  if(validMinis(ids))open(ids);
+  else{
+   open();
+   if(params.has('scents'))status.textContent='Не удалось открыть состав по ссылке. Выберите три аромата.';
+  }
+ }
 })();
