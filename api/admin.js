@@ -50,6 +50,7 @@ module.exports=async(req,res)=>{
      line->'scents' AS scents, SUM((line->>'qty')::int)::int AS qty
     FROM yad_orders o CROSS JOIN LATERAL jsonb_array_elements(o.items::jsonb) AS line
     WHERE o.created_at >= now()-interval '30 days' AND o.status <> 'cancelled'
+      AND (line->>'variant') IS DISTINCT FROM 'sample'
     GROUP BY 1,2,3`;
    return res.status(200).json({items});
   }
