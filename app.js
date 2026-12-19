@@ -380,46 +380,148 @@ function syncSamples(){
   '<details><summary>Условия акции</summary><p>20 или 30 мл — один подарок, 50 мл — два, 100 мл — три. Считаем по самому большому отдельному флакону в заказе. Наборы не участвуют. Можно оформить заказ без подарков.</p></details>'+
   (trimmed?'<p role="status">Количество подарков изменилось вместе с объёмом. Проверьте выбор.</p>':'');
 }
+// Use only the catalogue, current cart and saved favourites. No external service.
+const giftReasons=new Map();
+const skippedGifts=new Set();
+function rankGifts(kept){
+ const ordered=new Set(cart.flatMap(x=>x.scents||[x.id]));
+ const profile=id=>{
+  const f=sampleCatalog.get(id);
+  const notes=f.notes.split(' · ').map(foldScent);
+  const groups=facets.filter(([,re])=>notes.some(n=>re.test(n))).map(([label])=>label);
+  return {f,notes,groups};
+ };
+ const anchors=cart.filter(x=>sampleCatalog.has(x.id)&&x.qty>0)
+  .sort((a,b)=>b.ml-a.ml).map(x=>profile(x.id));
+ const chosen=kept.map(profile);
+ const ranked=[];
+ for(const f of fragrances){
+  if(ordered.has(f.id)||kept.includes(f.id)||skippedGifts.has(f.id))continue;
+  const item=profile(f.id);
+  let score=-Infinity,why='';
+  for(const [i,base] of anchors.entries()){
+   const same=f.family===base.f.family;
+   const overlap=item.notes.filter(n=>base.notes.includes(n));
+   const shared=item.groups.filter(g=>base.groups.includes(g));
+   const audience=f.audience===base.f.audience?5:f.audience==='unisex'?4:base.f.audience==='unisex'?0:-16;
+   const points=overlap.length*10+shared.length*4+(same?6:0)+audience+(i===0?2:0);
+   if(points<=score)continue;
+   score=points;
+   if(overlap.length){
+    const labels=f.notes.split(' · ').filter(n=>overlap.includes(foldScent(n)));
+    why=labels.join(' и ')+' — как в '+base.f.name;
+   }else if(shared.length){
+    const facet=facets.find(([label])=>label===shared[0])[1];
+    const noteFrom=entry=>entry.f.notes.split(' · ')[entry.notes.findIndex(n=>facet.test(n))].toLowerCase();
+    why=shared[0]+' · '+noteFrom(base)+' в '+base.f.name+', здесь — '+noteFrom(item);
+   }
+   else if(same)why='Из того же семейства, что и '+base.f.name;
+   else why='Для контраста с '+base.f.name;
+  }
+  if(favorites.includes(f.id)){score+=32;why='Из вашего избранного'}
+  for(const other of chosen){
+   if(other.f.family===f.family)score-=6;
+   score-=item.notes.filter(n=>other.notes.includes(n)).length*5;
+   score-=item.groups.filter(g=>other.groups.includes(g)).length*2;
+  }
+  ranked.push({f,score,why});
+ }
+ return ranked.sort((a,b)=>b.score-a.score||a.f.name.localeCompare(b.f.name,'ru'));
+}
+function suggestGift(kept){
+ const next=rankGifts(kept)[0];
+ if(!next)return null;
+ giftReasons.set(next.f.id,next.why);
+ return next.f.id;
+}
+function showGiftReview(){
+ const box=$('giftReview');
+ const full=sampleDraft.length===sampleLimit();
+ sampleDialog.classList.toggle('has-gift-review',full);
+ box.hidden=!full;
+ if(!full){box.replaceChildren();return}
+ const more=rankGifts(sampleDraft).length>0;
+ box.innerHTML=sampleDraft.map(id=>{
+  const f=sampleCatalog.get(id);
+  const why=giftReasons.get(id);
+  return '<article>'+samplePicture(id)+'<div><h3>'+safe(f.name)+'</h3><p>'+safe(f.notes)+'</p>'+
+   (why?'<small>'+safe(why)+'</small>':'')+
+   '<div class="gift-actions"><button type="button" data-sample-remove="'+id+'" aria-label="Убрать '+safe(f.name)+'">Убрать</button>'+
+   (more?'<button type="button" data-alternative="'+id+'" aria-label="Предложить замену для '+safe(f.name)+'">Предложить другой</button>':'')+
+   '</div></div></article>';
+ }).join('');
+}
 function sampleOptions(){
  const terms=foldScent($('sampleQuery').value).split(/\s+/).filter(Boolean);
- const rows=fragrances.filter(f=>scentMatches(f,terms)).sort((a,b)=>Number(favorites.includes(b.id))-Number(favorites.includes(a.id)));
+ const top=new Map(rankGifts(sampleDraft).slice(0,3).map(({f,why})=>[f.id,why]));
+ const priority=f=>sampleDraft.includes(f.id)?0:top.has(f.id)?1:favorites.includes(f.id)?2:3;
+ const rows=fragrances.filter(f=>scentMatches(f,terms)).sort((a,b)=>priority(a)-priority(b));
  $('sampleList').innerHTML=rows.map(f=>'<button type="button" data-sample="'+f.id+'">'+samplePicture(f.id)+
-  '<span><strong>'+safe(f.name)+'</strong><small>'+safe(f.notes)+'</small></span></button>').join('')||'<p>Совпадений нет. Попробуйте другую ноту.</p>';
+  '<span><strong>'+safe(f.name)+'</strong><small>'+safe(f.notes)+'</small>'+
+  (top.has(f.id)?'<small class="gift-why">'+safe(top.get(f.id))+'</small>':'')+
+  '</span></button>').join('')||'<p>Совпадений нет. Попробуйте другую ноту.</p>';
  $('sampleList').scrollTop=0;
  paintSampleSelection();
 }
 function paintSampleSelection(){
  const n=sampleLimit(),full=sampleDraft.length>=n;
- $('sampleCount').textContent='Выбрано '+sampleDraft.length+' из '+n+' · по 6 мл'+(full?' · Для замены уберите аромат':'');
- $('sampleChips').innerHTML=sampleDraft.map(id=>'<button type="button" data-sample-remove="'+id+'" aria-label="Убрать '+safe(sampleCatalog.get(id).name)+'">'+safe(sampleCatalog.get(id).name)+' ×</button>').join('');
+ $('sampleCount').textContent=full?'Ваши подарки · '+n+' × 6 мл · 0 ₽':'Выбрано '+sampleDraft.length+' из '+n+' · по 6 мл';
+ showGiftReview();
+ $('sampleChips').innerHTML=full?'':sampleDraft.map(id=>'<button type="button" data-sample-remove="'+id+'" aria-label="Убрать '+safe(sampleCatalog.get(id).name)+'">'+safe(sampleCatalog.get(id).name)+' ×</button>').join('');
  $('sampleList').querySelectorAll('[data-sample]').forEach(b=>{
   const picked=sampleDraft.includes(b.dataset.sample);
   b.setAttribute('aria-pressed',String(picked));b.disabled=full&&!picked;
  });
- $('sampleAuto').disabled=full;
+ $('sampleAuto').disabled=full||!rankGifts(sampleDraft).length;
  $('sampleApply').textContent=sampleDraft.length?'Сохранить · '+sampleDraft.length+' × 6 мл · 0 ₽':'Продолжить без подарков';
 }
 $('sampleBox').onclick=e=>{
  if(!e.target.closest('[data-pick-gift]')||!sampleLimit()||$('submitSiteOrder').disabled)return;
+ giftReasons.clear();skippedGifts.clear();
  sampleDraft=samples.slice();$('sampleQuery').value='';
  sampleOptions();sampleDialog.showModal();sampleDialog.scrollTop=0;
 };
 $('sampleQuery').oninput=sampleOptions;
 $('sampleClose').onclick=()=>sampleDialog.close();
 sampleDialog.addEventListener('click',e=>{
+ const replace=e.target.closest('[data-alternative]');
+ if(replace){
+  const id=replace.dataset.alternative,index=sampleDraft.indexOf(id);
+  if(index<0)return;
+  skippedGifts.add(id);
+  const next=suggestGift(sampleDraft.filter(x=>x!==id));
+  if(!next)return;
+  sampleDraft[index]=next;
+  paintSampleSelection();
+  const row=$('giftReview').children[index];
+  (row.querySelector('[data-alternative]')||row.querySelector('button')).focus({preventScroll:true});
+  return;
+ }
  const button=e.target.closest('[data-sample],[data-sample-remove]');
  if(!button)return;
  const id=button.dataset.sample||button.dataset.sampleRemove;
- if(sampleDraft.includes(id))sampleDraft=sampleDraft.filter(x=>x!==id);
- else if(sampleCatalog.has(id)&&sampleDraft.length<sampleLimit())sampleDraft.push(id);
- paintSampleSelection();
- if(button.dataset.sampleRemove)$('sampleQuery').focus({preventScroll:true});
+ if(sampleDraft.includes(id)){
+  sampleDraft=sampleDraft.filter(x=>x!==id);
+  skippedGifts.add(id);giftReasons.delete(id);
+ }else if(sampleCatalog.has(id)&&sampleDraft.length<sampleLimit()){
+  sampleDraft.push(id);
+  skippedGifts.delete(id);giftReasons.delete(id);
+ }
+ const keepPlace=!$('sampleQuery').value&&!button.dataset.sampleRemove&&sampleDraft.length<sampleLimit();
+ if(keepPlace){paintSampleSelection();return}
+ $('sampleQuery').value='';sampleOptions();
+ if(sampleDraft.length===sampleLimit()){
+  $('giftReview').scrollTop=0;$('sampleApply').focus({preventScroll:true});
+ }else $('sampleClose').focus({preventScroll:true});
 });
 $('sampleAuto').onclick=()=>{
- const purchased=new Set(cart.flatMap(x=>x.scents||[x.id]));
- const pool=[...new Set([...favorites,'imagination','kirke','bois-imperial','tygar','lost-cherry',...sampleCatalog.keys()])].filter(id=>sampleCatalog.has(id)&&!purchased.has(id)&&!sampleDraft.includes(id));
- sampleDraft=[...sampleDraft,...pool].slice(0,sampleLimit());
+ while(sampleDraft.length<sampleLimit()){
+  const id=suggestGift(sampleDraft);
+  if(!id)break;
+  sampleDraft.push(id);
+ }
  $('sampleQuery').value='';sampleOptions();
+ $('giftReview').scrollTop=0;$('sampleApply').focus({preventScroll:true});
 };
 $('sampleApply').onclick=()=>{
  samples=sampleDraft.slice(0,sampleLimit());sampleDialog.close();
