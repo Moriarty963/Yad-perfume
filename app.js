@@ -439,23 +439,78 @@ function photoMarkup(ml,id,priority=false){
 }
 // Accent-, punctuation- and Russian-keyboard-friendly catalog search.
 const scentAliases={
- imagination:'имаджинейшн имажинейшн',kirke:'кирке',aventus:'авентус',
- tygar:'тайгар тигар тайгер',megamare:'мегамаре',immensite:'лимменсите лименсите',
- escentric02:'молекула молекула 02 эсцентрик 02',blackpepper:'блэк пеппер',
- amberwood:'амбер вуд',baccarat:'баккара баккарат',tilia:'тилия',
- 'fleur-narcotique':'флер наркотик',
- bibliotheque:'байредо биредо byredo bibliotheque библиотека библиотек библиотекэ библиоте́к'
+ 'de-blue':'де блю|де блу',b683:'б683|б 683', 'shaik-77':'шейх 77|шайк 77|шейк 77|shaikh 77',
+ happiness:'хэппинесс|хепинес|хеппинес',acqua:'аква|акуа|aqua',
+ 'venetian-bergamot':'венетиан бергамот|венецианский бергамот',baccarat:'баккара|баккарат|бакара|баккара руж|baccarat rouge',
+ eclat:'эклат|экла', 'devils-intrigue':'девилс интриг|девилс интрига|интриг девил|devils intrigue',
+ 'ange-ou-demon':'анж у демон|ангел и демон|анж о демон',aphrodisiac:'афродизиак|афродисиак',
+ 'lost-cherry':'лост черри|лост чери',terre:'терре|тер',sauvage:'саваж|соваж|савадж|суваж',
+ 'fleur-narcotique':'флер наркотик|флёр наркотик|флер наркотикью',hayati:'хаяти|хайяти',
+ escentric02:'молекула 02|молекула 2|молекулес 02|эсцентрик 02|molecule 02|escentric 02',
+ 'erba-pura':'эрба пура|ерба пура','aqva-marine':'аква марин|аквамарин|aqua marine',aventus:'авентус',
+ 'black-afgano':'блэк афгано|блек афгано|черный афган','homme-sport':'ом спорт|хом спорт',
+ '1-million':'ван миллион|один миллион|1 миллион|one million','eau-fraiche':'о фреш|эу фреш',
+ kirke:'кирке|кирка',cherry:'черри|чери','apres-lamour-no-4':'апре ламур 4|апрес ламур 4|apres lamour 4',
+ 'good-girl':'гуд герл|гуд гёрл|гуд гирл','bal-dafrique':'баль дафрик|бал дафрик|bal dafrique',
+ atlantiqve:'атлантик|атлантике|atlantique',blackpepper:'блэк пеппер|блек пеппер|черный перец',
+ 'tobacco-vanille':'табак ваниль|тобакко ваниль|табако ваниль|tobacco vanilla',
+ 'roses-musk':'розес муск|роузес маск|розес маск','bad-boys':'бэд бойс|бэд бойз|бед бойз',
+ invictus:'инвиктус',naxos:'наксос','psychedelic-love':'психоделик лав|сайкеделик лав',
+ funny:'фанни','bitter-peach':'биттер пич|битер пич',fireplace:'фаерплейс|файрплейс|фаер плейс|by the fireplace',
+ amberwood:'амбер вуд|эмбер вуд','bright-crystal':'брайт кристал|брайт кристалл',
+ 'lust-in-paradise':'ласт ин парадайз|луст ин парадиз','la-vie-est-belle':'ла ви э бель|ла ви эст бель',
+ 'red-tobacco':'ред табак|ред тобакко|рэд табако|ред табакко','ombre-leather':'омбре лезер|омбре лезэр|омбре лэдер',
+ '212vip':'212 вип|212 vip',chance:'шанс','clinique-happy':'клиник хэппи|клиник хеппи',
+ ganymede:'ганимед|ганимид',rehab:'рехаб|рихаб|рехэб',megamare:'мегамаре|мега маре',
+ 'blue-seduction':'блю седакшн|блу седакшен',tilia:'тилия|тилиа',
+ 'blackberry-and-bay':'блэкберри энд бей|блекберри бей|blackberry and bay',
+ 'vanilla-extasy':'ванилла экстази|ваниль экстази|vanilla ecstasy',symphony:'симфония|симфони',
+ tygar:'тайгар|тигар|тайгер|тигр|tiger',tribute:'трибьют|трибут',nomade:'номад|номаде',
+ 'limperatrice-3':'императрица 3|лимператрис 3|лимператрица 3|l imperatrice 3',
+ 'blue-talisman':'блю талисман|блу талисман',montabaco:'монтабако|монтабакко',
+ 'l-12-12-white':'лакост белый|лакост вайт|ла кост вайт|lacoste white|л 12 12 вайт',
+ immensite:'лимменсите|лименсите|лимменсити|лиммензите',imagination:'имаджинейшн|имажинейшн|имаджинейшен|имаджинейшэн',
+ bombshell:'бомбшелл|бомбшел','bois-imperial':'буа империал|бойс империал|боис империал|буа империаль',
+ joy:'джой',bibliotheque:'байредо библиотека|биредо библиотек|byredo bibliotheque|библиотекэ'
 };
 function foldScent(text){
  return String(text||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/ё/g,'е').replace(/æ/g,'ae').replace(/œ/g,'oe').replace(/[^a-zа-я0-9]+/g,' ').trim();
 }
 const translitMap={а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ж:'zh',з:'z',и:'i',й:'y',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'kh',ц:'ts',ч:'ch',ш:'sh',щ:'shch',ы:'y',э:'e',ю:'yu',я:'ya',ь:'',ъ:''};
 function translitScent(s){return s.replace(/[а-я]/g,ch=>translitMap[ch]??ch)}
+// Treat aliases as names, with the original catalog notes kept separate.
+const searchProfiles=new Map(fragrances.map(f=>{
+ const names=[f.name,...(scentAliases[f.id]||'').split('|')].map(foldScent).filter(Boolean);
+ const base=names.join(' ')+' '+foldScent(f.notes);
+ return [f.id,{base,latin:translitScent(base),names,joined:names.map(n=>n.replaceAll(' ',''))}];
+}));
 function scentMatches(f,terms){
- if(!terms.length)return true;
- const base=foldScent(f.name+' '+f.notes+' '+(scentAliases[f.id]||''));
- const latin=translitScent(base);
- return terms.every(term=>base.includes(term)||latin.includes(translitScent(term)));
+ const profile=searchProfiles.get(f.id);
+ return terms.every(term=>{
+  const latin=translitScent(term);
+  return profile.base.includes(term)||(latin&&profile.latin.includes(latin))||
+    (term.length>=4&&profile.joined.some(n=>n.includes(term)));
+ });
+}
+function scentRank(f,q){
+ const {names,joined}=searchProfiles.get(f.id);
+ if(names.includes(q)||joined.includes(q.replaceAll(' ','')))return 0;
+ if(names.some(n=>n.startsWith(q)))return 1;
+ return names.some(n=>n.includes(q))?2:3;
+}
+function nearScentName(query,pool=fragrances){
+ const q=query.replaceAll(' ','');
+ if(q.length<4||q.length>48)return null;
+ function oneEdit(a,b){
+  if(Math.abs(a.length-b.length)>1)return false;
+  if(a.length>b.length)return oneEdit(b,a);
+  let i=0;
+  while(i<a.length&&a[i]===b[i])i++;
+  if(a.length!==b.length)return a.slice(i)===b.slice(i+1);
+  return a.slice(i+1)===b.slice(i+1)||
+   (a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2));
+ }
+ return pool.find(f=>searchProfiles.get(f.id).joined.some(name=>oneEdit(name,q)));
 }
 // Small, transparent note finder based only on notes in YAD's own catalog.
 // A match means the named note appears in the catalog description, not
@@ -702,7 +757,7 @@ $('catalogActiveFilters').addEventListener('click',event=>{
 const catalogPageSize=12;
 let catalogVisibleLimit=catalogPageSize,catalogViewKey='',renderedCatalogIds=[];
 const catalogVolumes=new Map();
-function renderProducts(restoredLimit){const query=foldScent($('search').value);const terms=query?query.split(/\s+/).filter(Boolean):[];const family=$('family').value,audience=$('audience').value;let items=fragrances.filter(f=>(!favoritesOnly||favorites.includes(f.id))&&(family==='all'||f.family===family)&&(audience==='all'||f.audience===audience)&&scentMatches(f,terms)&&matchesCatalogNote(f,activeScentNote));const sort=$('sort').value;if(sort==='default')items.sort((a,b)=>(a.id==='bibliotheque'?-1:b.id==='bibliotheque'?1:0));if(sort==='name')items.sort((a,b)=>a.name.localeCompare(b.name,'ru'));if(sort==='name-desc')items.sort((a,b)=>b.name.localeCompare(a.name,'ru'));const key=JSON.stringify([query,family,audience,sort,favoritesOnly,activeScentNote]);if(catalogViewKey!==key){catalogViewKey=key;catalogVisibleLimit=catalogPageSize;renderedCatalogIds=[]}
+function renderProducts(restoredLimit){const query=foldScent($('search').value);const terms=query?query.split(/\s+/).filter(Boolean):[];const family=$('family').value,audience=$('audience').value;let items=fragrances.filter(f=>(!favoritesOnly||favorites.includes(f.id))&&(family==='all'||f.family===family)&&(audience==='all'||f.audience===audience)&&scentMatches(f,terms)&&matchesCatalogNote(f,activeScentNote));const sort=$('sort').value;if(sort==='default')items.sort((a,b)=>query?scentRank(a,query)-scentRank(b,query):(a.id==='bibliotheque'?-1:b.id==='bibliotheque'?1:0));if(sort==='name')items.sort((a,b)=>a.name.localeCompare(b.name,'ru'));if(sort==='name-desc')items.sort((a,b)=>b.name.localeCompare(a.name,'ru'));const key=JSON.stringify([query,family,audience,sort,favoritesOnly,activeScentNote]);if(catalogViewKey!==key){catalogViewKey=key;catalogVisibleLimit=catalogPageSize;renderedCatalogIds=[]}
 if(Number.isInteger(restoredLimit))catalogVisibleLimit=Math.max(catalogPageSize,Math.min(restoredLimit,fragrances.length));
 const shown=items.slice(0,catalogVisibleLimit),shownIds=shown.map(f=>f.id);
 const append=renderedCatalogIds.length>0&&shownIds.length>renderedCatalogIds.length&&renderedCatalogIds.every((id,index)=>id===shownIds[index]);
@@ -714,6 +769,17 @@ const markup=toRender.map((f,index)=>`<article class="product" data-card-detail=
 const holder=$('products');if(append){holder.insertAdjacentHTML('beforeend',markup)}else if(!unchanged){holder.innerHTML=markup||(currentPage()==='favorites'&&!favorites.length
  ?'<div class="catalog-empty"><h3>Здесь будут ваши любимые ароматы</h3><p>Нажмите на сердце рядом с ароматом, чтобы сохранить его.</p><a href="/catalog" data-editorial-catalog>Открыть каталог</a></div>'
  :'<div class="catalog-empty"><h3>Ароматы не найдены</h3><p>Попробуйте другое название или сбросьте фильтры.</p><button type="button" data-reset-catalog>Сбросить фильтры</button></div>')}
+if(!items.length&&query&&holder.querySelector('[data-reset-catalog]')){
+ const eligible=fragrances.filter(f=>(!favoritesOnly||favorites.includes(f.id))&&(family==='all'||f.family===family)&&(audience==='all'||f.audience===audience)&&matchesCatalogNote(f,activeScentNote));
+ const alternative=nearScentName(query,eligible);
+ if(alternative){
+  const button=document.createElement('button');
+  button.type='button';button.className='spelling-option';
+  button.textContent='Возможно, '+alternative.name+'?';
+  button.onclick=()=>{$('search').value=alternative.name;renderProducts()};
+  holder.querySelector('.catalog-empty p').replaceWith(button);
+ }
+}
 for(const f of toRender){
  const volume=catalogVolumes.get(f.id);
  if(!volume||volume===20)continue;
@@ -1493,6 +1559,7 @@ window.addEventListener('popstate',()=>{
 // Native Telegram back arrow complements the existing bottom navigation.
 // Keep purchase/cart behavior identical to the regular web storefront.
 window.YadMiniApp?.setBackHandler(()=>{
+ if($('quickSearch').open){$('quickSearch').close();return}
  if($('repeatOrder').open){$('repeatOrder').close();return}
  if($('bottleEditor').open){$('bottleEditor').close();return}
  if($('miniChooser')?.open){$('miniChooser').close();return}
