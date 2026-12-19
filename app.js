@@ -234,7 +234,7 @@ document.addEventListener('click',e=>{
 
 const key='yad-market-cart-v1';let cart=[];try{cart=JSON.parse(localStorage.getItem(key))||[]}catch{};
 // Rebuild saved cart from the current catalog and price list; never trust stale prices.
-cart=Array.isArray(cart)?cart.filter(x=>x&&typeof x.id==='string'&&Number.isInteger(Number(x.qty))&&Number(x.qty)>0).map(x=>{
+function catalogLine(x){
  const qty=Math.min(30,Number(x.qty));
  if(x.id==='gift-set')return validGiftScents(x.scents)?{id:'gift-set',ml:0,title:giftSetTitle,variant:'gift',scents:x.scents.slice(),price:giftSetPrice,qty}:null;
  if(x.id==='discovery')return {id:'discovery',ml:0,title:discoveryTitle,variant:'discovery',scents:validMinis(x.scents)?x.scents.slice():[],price:discoveryPrice,qty};
@@ -243,8 +243,12 @@ cart=Array.isArray(cart)?cart.filter(x=>x&&typeof x.id==='string'&&Number.isInte
  const variant=[6,10].includes(ml)&&x.variant==='travel'?'travel':'glass';
  const color=variant==='travel'&&travelColors.includes(x.color)?x.color:'Чёрный';
  return {id:x.id,ml,title:item.name,variant,color,price:itemPrice(ml,variant),qty};
-}).filter(Boolean):[];
-// Only the public order number and purchased items are kept for this tab.
+}
+cart=Array.isArray(cart)?cart.filter(x=>x&&typeof x.id==='string'&&Number.isInteger(Number(x.qty))&&Number(x.qty)>0).map(catalogLine).filter(Boolean):[];
+function orderSku(x){
+ return {id:x.id,ml:x.ml,variant:x.variant,color:x.variant==='travel'?x.color:undefined,
+  ...((x.id==='discovery'||x.id==='gift-set')?{scents:x.scents.slice()}:{})};
+}
 // Personal details (name, phone, address) are deliberately not stored here.
 const lastOrderSessionKey='yad-last-order-session-v1';
 const lastOrderDeviceKey='yad-last-order-status-v2';
@@ -259,7 +263,10 @@ function normalizeLocalOrder(value){
  if(savedAt>Date.now()+60000||Date.now()-savedAt>lastOrderRetentionMs)return null;
  const items=value.items.map(entry=>{
   const x=entry&&typeof entry==='object'?entry:{};
+  const sku=x.sku&&typeof x.sku.id==='string'&&Array.isArray(x.sku.scents??[])?x.sku:null;
+  const selected=sku&&catalogLine({...sku,qty:1});
   return {
+   ...(sku?{sku:selected&&sku.variant===selected.variant&&(sku.variant!=='travel'||sku.color===selected.color)?orderSku(selected):{id:'unavailable'}}:{}),
    name:String(x.name||'Аромат').slice(0,120),
    description:String(x.description||'').slice(0,180),
    qty:Math.min(30,Math.max(1,Number(x.qty)||1)),
@@ -310,6 +317,7 @@ function deleteSavedOrder(number){
  persistLocalOrderHistory();
  renderOrderReceipt();
  renderOrderHistory();
+ checkoutFreshReceipt=false;setCheckoutStep(checkoutStep,{scroll:false});
  notify('Сведения о заявке удалены с этого устройства.');
 }
 function forgetLastOrder(){if(lastOrder)deleteSavedOrder(lastOrder.number)}
@@ -823,10 +831,10 @@ function setCheckoutStep(next,{scroll=true}={}){
  checkoutStep=step;
  document.body.dataset.checkoutStep=step;
  const review=step==='review',details=step==='details';
- $('cartStepTitle').textContent=details?'Оформление заказа':step==='receipt'?(checkoutFreshReceipt?'Заказ оформлен':'Последняя заявка'):'Ваша корзина';
+ $('cartStepTitle').textContent=details?'Оформление заказа':step==='receipt'?(checkoutFreshReceipt?'Заказ оформлен':'Мой заказ'):'Ваша корзина';
  $('cartItems').hidden=!review;
  // Keep past-order history out of the way while a new purchase is being prepared.
- const historyPanel=$('orderHistory');if(historyPanel&&hasCart)historyPanel.hidden=true;
+ $('orderHistory').hidden=details||!(orderHistory.length>1||(hasCart&&orderHistory.length));
  $('cartActions').hidden=details;
  $('cartReviewBar').hidden=!review||!hasCart;
  $('checkoutPanel').hidden=!details||!hasCart;
@@ -877,7 +885,7 @@ function renderCheckoutReview(){
  holder.innerHTML=cart.map(x=>`<div class="checkout-review-row">${cartThumbnail(x)}<div><strong>${safe(x.title)}</strong><small>${safe(orderProductLine(x))} · ${x.qty} шт.</small></div><span>${rub(x.price*x.qty)}</span></div>`).join('');
 }
 function receiptPlainText(order){
- return ['YAD / PERFUME ATELIER','Заявка №'+order.number,'','Состав заказа:',...order.items.map((x,i)=>(i+1)+'. '+x.name+' — '+x.description+' × '+x.qty+' = '+rub(Number(x.price)||0)),'','Доставка: '+order.delivery,'Итого с доставкой: '+rub(Number(order.total)||0),'','Заявка отправлена. '+(order.method==='telegram'?'Подключите бота для уведомлений в Telegram. YAD свяжется по оставленному контакту.':'Дождитесь подтверждения от YAD в WhatsApp.')].join('\n');
+ return ['YAD / PERFUME ATELIER','Заявка №'+order.number,'','Состав заказа:',...order.items.map((x,i)=>(i+1)+'. '+x.name+' — '+x.description+' × '+x.qty+' = '+rub(Number(x.price)||0)),'','Доставка: '+order.delivery,'Итого с доставкой: '+rub(Number(order.total)||0),'','Связь · '+(order.method==='telegram'?'Telegram':'WhatsApp')].join('\n');
 }
 function orderInquiryUrl(order){
  const number=String(window.YAD_WHATSAPP_NUMBER||'').replace(/\D/g,'');
@@ -902,7 +910,7 @@ function renderOrderHistory(){
  holder.hidden=!show;
  if(!show){holder.innerHTML='';return}
  const list=holder.querySelector('.order-history-list');
- const expanded=list?list.open:true;
+ const expanded=list?list.open:false;
  const expandedItems=new Set(Array.from(holder.querySelectorAll('details[data-history-detail][open]')).map(x=>x.dataset.historyDetail));
  const rows=orderHistory.map(o=>{
   const valid=Object.prototype.hasOwnProperty.call(orderStatusDetails,o.status);
@@ -914,49 +922,146 @@ function renderOrderHistory(){
    '<div class="order-history-head"><div><strong>№'+safe(o.number)+'</strong><small>'+safe(date)+'</small></div><div class="order-history-head-right"><span class="order-history-badge status-'+safe(o.status)+'">'+safe(label)+'</span><strong>'+rub(o.total)+'</strong></div></div>'+
    '<details data-history-detail="'+safe(o.number)+'"'+(detailOpen?' open':'')+'><summary>Состав заказа</summary><div class="order-history-products">'+lines+'</div></details>'+
    '<div class="order-history-actions">'+(!cart.length?'<button type="button" data-history-open="'+safe(o.number)+'">Открыть заказ</button>':'')+
+   '<button type="button" data-history-repeat="'+safe(o.number)+'">Повторить</button>'+
    (o.statusToken?'<button type="button" data-history-check="'+safe(o.number)+'">Проверить статус</button>':'')+
    '<button type="button" class="order-history-remove" data-history-remove="'+safe(o.number)+'">Удалить</button></div></article>';
  }).join('');
- holder.innerHTML='<details class="order-history-list"'+(expanded?' open':'')+'><summary><span>Мои заявки</span><small>'+orderHistory.length+' сохранено на этом устройстве</small></summary><p class="order-history-note">Это история в текущем браузере, а не личный кабинет. Статусы обновляются только при проверке.</p>'+rows+'</details>';
+ holder.innerHTML='<details class="order-history-list"'+(expanded?' open':'')+'><summary><span>Мои заказы · '+orderHistory.length+'</span><small>На этом устройстве</small></summary><p class="order-history-note">Здесь сохранены заказы из этого браузера. Нажмите «Проверить статус», чтобы обновить данные.</p>'+rows+'</details>';
 }
 $('orderHistory').addEventListener('click',async e=>{
- const target=e.target.closest('[data-history-open],[data-history-check],[data-history-remove]');
+ const target=e.target.closest('[data-history-open],[data-history-check],[data-history-remove],[data-history-repeat]');
  if(!target)return;
- const number=target.dataset.historyOpen||target.dataset.historyCheck||target.dataset.historyRemove;
+ const number=target.dataset.historyOpen||target.dataset.historyCheck||target.dataset.historyRemove||target.dataset.historyRepeat;
  const order=orderHistory.find(x=>x.number===number);if(!order)return;
  if(target.hasAttribute('data-history-remove')){
   if(window.confirm('Удалить заявку №'+number+' из истории на этом устройстве?'))deleteSavedOrder(number);
   return;
  }
- lastOrder=order;
- persistLocalOrderHistory();
+ if(target.hasAttribute('data-history-repeat')){openRepeatOrder(order);return}
  if(target.hasAttribute('data-history-check')){
-  await checkLastOrderStatus(target);
+  await checkLastOrderStatus(target,order);
   return;
  }
+ lastOrder=order;
+ checkoutFreshReceipt=false;
+ persistLocalOrderHistory();
+ setCheckoutStep(checkoutStep,{scroll:false});
  renderOrderReceipt();
  renderOrderHistory();
+ $('orderHistory').querySelector('details').open=false;
  if(!cart.length)$('orderReceipt')?.scrollIntoView({block:'start',behavior:'smooth'});
 
+});
+// Older receipts contain display names only. Only reconstruct unambiguous exact matches.
+function repeatItem(line){
+ if(!Number.isInteger(line.qty)||line.qty<1||line.qty>30)return null;
+ const sku=line.sku;
+ if(sku){
+  if(sku.id==='discovery'&&!validMinis(sku.scents))return null;
+  if(sku.variant==='travel'&&(!travelSurcharge[sku.ml]||!travelColors.includes(sku.color)))return null;
+  return catalogLine({...sku,qty:line.qty});
+ }
+ const uniqueName=name=>{
+  const matches=fragrances.filter(f=>f.name===name);
+  return matches.length===1?matches[0].id:null;
+ };
+ const gift=line.name===giftSetTitle;
+ if(gift||line.name===discoveryTitle){
+  const scents=line.description.replace(/^3 × 20 мл · /,'').split(' · ').map(uniqueName);
+  if(gift?!validGiftScents(scents):!validMinis(scents))return null;
+  return catalogLine({id:gift?'gift-set':'discovery',scents,qty:line.qty});
+ }
+ const id=uniqueName(line.name);
+ if(!id)return null;
+ const ml=Number(line.description.split(' ')[0]);
+ const item=catalogLine({id,ml,qty:line.qty,variant:line.description.includes(' · Travel · ')?'travel':'glass',color:line.description.split(' · ').pop()});
+ return item&&orderProductLine(item)===line.description?item:null;
+}
+function sameCartLine(a,b){
+ if(a.id!==b.id)return false;
+ if(a.id==='discovery'||a.id==='gift-set')return [...a.scents].sort().join('|')===[...b.scents].sort().join('|');
+ return a.ml===b.ml&&a.variant===b.variant&&(a.variant!=='travel'||a.color===b.color);
+}
+function openRepeatOrder(order){
+ const modal=$('repeatOrder'),list=$('repeatItems'),apply=$('repeatAdd');
+ const items=order.items.map(repeatItem);
+ $('repeatRef').textContent='YAD / ЗАКАЗ №'+order.number;
+ list.innerHTML=items.map((item,i)=>{
+  if(!item)return '<div class="repeat-unavailable">'+safe(order.items[i].name)+' · недоступно для повтора</div>';
+  return `<label><input type="checkbox" value="${i}" checked>${cartThumbnail(item)}<span><strong>${safe(item.title)}</strong><small>${safe(orderProductLine(item))}</small><small>${item.qty} шт. × ${rub(item.price)}</small></span></label>`;
+ }).join('');
+ const sum=lines=>lines.reduce((n,x)=>n+x.qty*x.price,0);
+ function preview(){
+  const next=cart.map(x=>({...x}));
+  const chosen=Array.from(list.querySelectorAll('input:checked'),el=>items[Number(el.value)]);
+  for(const item of chosen){
+   const existing=next.find(x=>sameCartLine(x,item));
+   if(existing)existing.qty+=item.qty;
+   else next.push({...item});
+  }
+  const shipping=cartDeliveryFee(next);
+  const issue=next.length>30?'В корзине может быть до 30 разных позиций.':
+   next.some(x=>x.qty>30)?'Можно добавить до 30 шт. одной позиции с учётом корзины.':
+   !chosen.length?'Выберите хотя бы одну позицию.':'';
+  $('repeatTotal').textContent=rub(sum(next)+shipping);
+  $('repeatShipping').textContent=!next.length?'—':shipping?rub(shipping):'Бесплатно';
+  $('repeatExisting').hidden=!cart.length;
+  $('repeatExistingPrice').textContent=rub(sum(cart));
+  $('repeatAmount').textContent=rub(sum(chosen));
+  $('repeatError').textContent=issue;
+  apply.disabled=!!issue;
+  return issue?null:next;
+ }
+ list.onchange=preview;
+ apply.onclick=()=>{
+  if(!modal.open)return;
+  const next=preview();if(!next)return;
+  modal.close();cart=next;
+  const history=$('orderHistory').querySelector('details');
+  if(history)history.open=false;
+  persist();setCheckoutStep('review');
+  $('cartStepTitle').focus({preventScroll:true});
+ };
+ preview();
+ modal.showModal();list.scrollTop=0;
+}
+$('repeatClose').onclick=()=>$('repeatOrder').close();
+$('repeatOrder').addEventListener('close',()=>{
+ $('repeatItems').replaceChildren();$('repeatAdd').onclick=null;$('repeatItems').onchange=null;
 });
 function renderOrderReceipt(){
  const holder=$('orderReceipt');if(!holder)return;
  const show=!cart.length&&!!lastOrder;
  holder.hidden=!show;
  if(!show){holder.innerHTML='';return}
- const rows=lastOrder.items.map(x=>`<div class="order-receipt-row"><div><strong>${safe(x.name)}</strong><small>${safe(x.description)} · ${Number(x.qty)||1} шт.</small></div><span>${rub(Number(x.price)||0)}</span></div>`).join('');
+ const rows=lastOrder.items.map(x=>{
+  const item=repeatItem(x);
+  return `<div class="order-receipt-row">${item?cartThumbnail(item):''}<div><strong>${safe(x.name)}</strong><small>${safe(x.description)} · ${Number(x.qty)||1} шт.</small></div><span>${rub(Number(x.price)||0)}</span></div>`;
+ }).join('');
  const inquiry=lastOrder.method==='whatsapp'?orderInquiryUrl(lastOrder):'';
  const receiptActions=inquiry?'<a href="'+safe(inquiry)+'" target="_blank" rel="noopener noreferrer">Уточнить статус в WhatsApp ↗</a>':'';
  const statusKey=Object.prototype.hasOwnProperty.call(orderStatusDetails,lastOrder.status)?lastOrder.status:'new';
- const [statusTitle,statusDescription]=orderStatusDetails[statusKey];
+ const [statusTitle,description]=orderStatusDetails[statusKey];
+ const statusDescription=statusKey==='new'?'Заявка получена. Свяжемся с вами в '+(lastOrder.method==='telegram'?'Telegram':'WhatsApp')+' для подтверждения.':description;
  const checkedLabel=orderStatusTimestamp(lastOrder.checkedAt);
  const telegramUI=lastOrder.statusToken
-  ?'<section class="yad-tg-connect" aria-label="Подписка на уведомления"><div class="yad-tg-top"><strong>Уведомления в Telegram</strong><small>Только по вашему желанию</small></div><p>Подключите заказ к Telegram, чтобы получать сообщения при смене статуса и открыть свои заказы на другом устройстве. Отписаться можно командой /stop.</p><div class="yad-tg-actions"><button type="button" data-tg-connect>Подключить Telegram</button><button type="button" data-tg-check>Проверить подключение</button></div><p class="yad-tg-message" id="yadTgConnectStatus" role="status" aria-live="polite"></p></section>'
+  ?'<details class="yad-tg-connect"><summary>Уведомления в Telegram</summary><p>Подключите заказ к Telegram, чтобы получать сообщения при смене статуса и открыть свои заказы на другом устройстве. Отписаться можно командой /stop.</p><div class="yad-tg-actions"><button type="button" data-tg-connect>Подключить Telegram</button><button type="button" data-tg-check>Проверить подключение</button></div><p class="yad-tg-message" id="yadTgConnectStatus" role="status" aria-live="polite"></p></details>'
   :'';
  const trackingUI=lastOrder.statusToken
-  ?`<section class="order-tracking" aria-label="Статус заявки"><div class="order-tracking-heading"><span>Актуальный статус заказа</span><span class="order-tracking-checked">${safe(checkedLabel)}</span></div><strong class="order-tracking-state status-${statusKey}">${safe(statusTitle)}</strong><p>${safe(statusDescription)}</p><button type="button" data-order-status>Проверить статус</button><p id="orderStatusMessage" class="order-tracking-message" role="status" aria-live="polite"></p></section>`
-  :'<p class="order-receipt-note">Онлайн-проверка статуса доступна для новых заявок. Для этой заявки можно уточнить статус через WhatsApp.</p>';
- holder.innerHTML=`<div class="order-receipt-header"><span class="order-receipt-mark" aria-hidden="true">✓</span><div><span class="order-receipt-kicker">Заявка получена</span><div class="order-receipt-number"><h3>Заказ №${safe(lastOrder.number)}</h3><button type="button" class="order-copy-number" data-order-copy-number aria-label="Скопировать номер заказа ${safe(lastOrder.number)}">Скопировать №</button></div><p>${lastOrder.method==='telegram'?'Чтобы получать уведомления в Telegram, подключите бота ниже. Для подтверждения свяжемся по оставленному Telegram-контакту или телефону.':'Мы свяжемся с вами в WhatsApp для подтверждения.'}</p></div></div><div class="order-receipt-list">${rows}</div><div class="order-receipt-total"><span>Итого с доставкой (${safe(lastOrder.delivery)})</span><strong>${rub(Number(lastOrder.total)||0)}</strong></div>${trackingUI}${telegramUI}<div class="order-receipt-actions"><button type="button" data-order-copy>Скопировать состав заказа</button>${receiptActions}</div><p class="order-receipt-retention">История до 15 заявок хранится только в этом браузере, без имён, телефонов и адресов. Данные хранятся не дольше 180 дней, их можно удалить.</p><button type="button" class="order-forget" data-order-forget>Удалить сведения о заявке с устройства</button>`;
+  ?`<section class="order-tracking" aria-label="Статус заявки"><div class="order-tracking-heading"><span>Статус заказа</span><span class="order-tracking-checked">${safe(checkedLabel)}</span></div><strong class="order-tracking-state status-${statusKey}">${safe(statusTitle)}</strong><p>${safe(statusDescription)}</p><button type="button" data-order-status>Проверить статус</button><p id="orderStatusMessage" class="order-tracking-message" role="status" aria-live="polite"></p></section>`
+  :`<section class="order-tracking"><strong class="order-tracking-state status-${statusKey}">${safe(statusTitle)}</strong><p>Для этой заявки онлайн-проверка недоступна. Уточнить статус можно у YAD по номеру заказа.</p></section>`;
+ const date=new Date(lastOrder.savedAt).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
+ const contact=lastOrder.method==='telegram'?'Telegram':'WhatsApp';
+ holder.innerHTML=`<div class="receipt-top"><div><span class="order-receipt-kicker">${safe(date)}</span><h3>№${safe(lastOrder.number)}</h3></div><button type="button" class="order-copy-number" data-order-copy-number aria-label="Скопировать номер заказа ${safe(lastOrder.number)}">Скопировать №</button></div>
+ ${trackingUI}
+ <div class="receipt-info"><span>${safe(lastOrder.delivery)}</span><span>${contact}</span></div>
+ <div class="order-receipt-list">${rows}</div>
+ <div class="order-receipt-total"><span>Итого с доставкой</span><strong>${rub(Number(lastOrder.total)||0)}</strong></div>
+ <button type="button" data-repeat-receipt>Повторить заказ</button>
+ <div class="order-receipt-actions"><button type="button" data-order-copy>Скопировать состав</button>${receiptActions}</div>
+ ${telegramUI}
+ <p class="order-receipt-retention">В этом браузере хранится до 15 заявок за 180 дней. Имя, телефон и адрес в историю не входят.</p><button type="button" class="order-forget" data-order-forget>Удалить из истории на устройстве</button>`;
+
 }
 async function customerTelegramConnect(button,action){
  const order=lastOrder;if(!order?.statusToken)return;
@@ -987,36 +1092,41 @@ async function customerTelegramConnect(button,action){
   if(button){button.disabled=false;button.textContent=action==='link'?'Подключить Telegram':'Проверить подключение'}
  }
 }
-async function checkLastOrderStatus(button){
- if(!lastOrder?.statusToken)return;
- const token=lastOrder.statusToken;
- if(button){button.disabled=true;button.textContent='Проверяем…'}
- const msg=$('orderStatusMessage');if(msg)msg.textContent='Запрашиваем актуальный статус…';
+const pendingStatuses=new Set();
+async function checkLastOrderStatus(button,order=lastOrder){
+ const token=order?.statusToken;
+ if(!token||pendingStatuses.has(token))return;
+ pendingStatuses.add(token);
+ const fromHistory=button.hasAttribute('data-history-check');
+ const message=text=>{
+  const note=!fromHistory&&lastOrder===order&&$('orderStatusMessage');
+  if(note)note.textContent=text;
+  else if(currentPage()==='cart'&&orderHistory.includes(order))notify('№'+order.number+' · '+text);
+ };
+ button.disabled=true;button.textContent='Проверяем…';
+ if(!fromHistory)message('Запрашиваем статус…');
  try{
   const response=await fetch('/api/order-status',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({token})});
   const result=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(result.error||'Не удалось получить статус.');
   if(!Object.prototype.hasOwnProperty.call(orderStatusDetails,result.status))throw new Error('Получен неизвестный статус заказа.');
-  if(lastOrder?.statusToken!==token)return;
-  lastOrder.status=result.status;
-  lastOrder.checkedAt=typeof result.checked_at==='string'?result.checked_at:new Date().toISOString();
-  saveLastOrder();
-  renderOrderReceipt();
+  if(!orderHistory.includes(order))return;
+  order.status=result.status;
+  order.checkedAt=typeof result.checked_at==='string'?result.checked_at:new Date().toISOString();
+  persistLocalOrderHistory();
+  if(lastOrder===order)renderOrderReceipt();
   renderOrderHistory();
-  const updated=$('orderStatusMessage');if(updated)updated.textContent='Статус обновлён по данным YAD.';
-  if(!updated)notify('Статус заявки №'+lastOrder.number+' обновлён: '+orderStatusDetails[result.status][0]);
+  message('Статус обновлён · '+orderStatusDetails[order.status][0]);
  }catch(err){
-  if(lastOrder?.statusToken!==token)return;
-  const note=$('orderStatusMessage');if(note)note.textContent=String(err?.message||'Не удалось проверить статус. Попробуйте позже.');
-  else notify('Не удалось проверить статус. Повторите попытку позже.');
+  message(String(err?.message||'Не удалось проверить статус. Попробуйте позже.'));
  }finally{
-  if(button){button.disabled=false;button.textContent='Проверить статус'}
-  const active=$('orderReceipt')?.querySelector('[data-order-status]');
-  if(active){active.disabled=false;active.textContent='Проверить статус'}
+  pendingStatuses.delete(token);
+  button.disabled=false;button.textContent='Проверить статус';
  }
 }
 $('orderReceipt').addEventListener('click',async event=>{
  if(!lastOrder)return;
+ if(event.target.closest('[data-repeat-receipt]')){openRepeatOrder(lastOrder);return}
  const tgConnect=event.target.closest('[data-tg-connect]');
  if(tgConnect){await customerTelegramConnect(tgConnect,'link');return}
  const tgCheck=event.target.closest('[data-tg-check]');
@@ -1024,7 +1134,7 @@ $('orderReceipt').addEventListener('click',async event=>{
  const check=event.target.closest('[data-order-status]');
  if(check){await checkLastOrderStatus(check);return}
  if(event.target.closest('[data-order-forget]')){
-  if(window.confirm('Удалить сведения о последней заявке из этого браузера?'))forgetLastOrder();
+  if(window.confirm('Удалить сведения о заявке №'+lastOrder.number+' из этого браузера?'))forgetLastOrder();
   return;
  }
  const copyNumber=event.target.closest('[data-order-copy-number]');
@@ -1304,6 +1414,7 @@ $('marketFeatured').addEventListener('click',e=>{
 renderMarketHome();
 
 function renderPage(){
+ if($('repeatOrder').open)$('repeatOrder').close();
  if($('bottleEditor').open)$('bottleEditor').close();
  if(currentPage()==='cart'&&$('toast').classList.contains('toast-with-cart-link'))$('toast').hidden=true;
  closeGiftPicker();
@@ -1378,6 +1489,7 @@ window.addEventListener('popstate',()=>{
 // Native Telegram back arrow complements the existing bottom navigation.
 // Keep purchase/cart behavior identical to the regular web storefront.
 window.YadMiniApp?.setBackHandler(()=>{
+ if($('repeatOrder').open){$('repeatOrder').close();return}
  if($('bottleEditor').open){$('bottleEditor').close();return}
  if($('miniChooser')?.open){$('miniChooser').close();return}
  const guide=document.getElementById('scent-guide');
@@ -1388,7 +1500,8 @@ window.YadMiniApp?.setBackHandler(()=>{
  const page=currentPage();
  if(page==='gift-set'||page.startsWith('fragrance/'))goBackToShop();
  else if(page==='cart'){
-  if(checkoutStep==='details'){setCheckoutStep('review');$('cartContinueCheckout').focus({preventScroll:true});}
+  if($('orderHistory').querySelector('details[open]')&&checkoutStep!=='details')$('orderHistory').querySelector('details').open=false;
+  else if(checkoutStep==='details'){setCheckoutStep('review');$('cartContinueCheckout').focus({preventScroll:true});}
   else goBackToShop();
  }
  else navigate('home');
@@ -1638,7 +1751,7 @@ $('checkoutPanel').addEventListener('submit',async event=>{
   lastOrder={
    number:publicNumber,method,delivery:body.delivery,
    total:Number.isFinite(Number(result.total))?Number(result.total):cart.reduce((sum,x)=>sum+x.qty*x.price,0)+cartDeliveryFee(cart),
-   items:cart.map(x=>({name:x.title,description:orderProductLine(x),qty:x.qty,price:x.qty*x.price})),
+   items:cart.map(x=>({sku:orderSku(x),name:x.title,description:orderProductLine(x),qty:x.qty,price:x.qty*x.price})),
    statusToken:typeof result.status_token==='string'&&result.status_token.length<=160?result.status_token:null,
    status:'new',checkedAt:null,savedAt:Date.now()
   };
