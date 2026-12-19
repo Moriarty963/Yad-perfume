@@ -156,7 +156,7 @@ function renderOrders(){
   const products=items.map(i=>{
    const name=catalogNames.get(i.id)||i.title||i.id||'Аромат';
    const volume=Number(i.ml)>0?String(i.ml)+' мл · ':'';
-   const variant=i.variant==='travel'?'Travel · '+String(i.color||'')+' · ':(i.id==='gift-set'||i.id==='discovery')?(Array.isArray(i.scents)?i.scents.map(id=>catalogNames.get(id)||id).join(' / '):'Не указан состав')+' · ':'';
+   const variant=i.variant==='sample'?'Подарок · ':i.variant==='travel'?'Travel · '+String(i.color||'')+' · ':(i.id==='gift-set'||i.id==='discovery')?(Array.isArray(i.scents)?i.scents.map(id=>catalogNames.get(id)||id).join(' / '):'Не указан состав')+' · ':'';
    const qty=Math.max(1,Number(i.qty)||1);
    const sum=(Number(i.unit_price)||0)*qty;
    return '<div class="order-item"><div>'+safe(name)+'<small class="muted">'+safe(volume+variant)+qty+' шт.</small></div><span>'+money(sum)+'</span></div>';
