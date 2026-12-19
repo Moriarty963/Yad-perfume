@@ -965,6 +965,7 @@ holder.querySelectorAll('[data-favorite]').forEach(button=>{
 renderedCatalogIds=shownIds;
 saveListState();
 const more=$('catalogMore');if(more){more.hidden=shown.length>=items.length;$('catalogMoreCount').textContent=more.hidden?'':`Ещё ${items.length-shown.length} ароматов в коллекции`;}
+ window.YadSelection?.refreshTrio();
  syncCompareButtons();
 }
 const buyDialog=$('quickBuy');
@@ -1000,6 +1001,7 @@ function openQuickBuy(id){
   else $('buyShipping').textContent=$('toast').textContent;
  };
  choose(catalogVolumes.get(id)||6);
+ window.YadSelection?.prepareTrio(id);
  buyDialog.showModal();
  buyDialog.scrollTop=0;
 }
