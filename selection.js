@@ -306,7 +306,66 @@
   panel.close();persist();
   if(!editing)navigate('cart');
  };
+ // Keep search text in the open dialog only.
+ const finder=$('quickSearch'),input=$('finderInput'),list=$('finderList'),label=$('finderLabel');
+ const showAll=$('finderCatalog');
+ function finderResults(){
+  const q=foldScent(input.value);
+  const recentIds=viewed().slice(0,4);
+  const items=q?fragrances.filter(f=>scentMatches(f,q.split(' '))).sort((a,b)=>scentRank(a,q)-scentRank(b,q)):
+   (recentIds.length?recentIds:['imagination','tygar','kirke']).map(id=>byId.get(id));
+  const alternative=q&&!items.length&&nearScentName(q);
+  $('finderClear').hidden=!input.value;
+  $('finderChips').hidden=!!q;
+  label.textContent=q?(items.length?'Найдено · '+items.length:alternative?'Возможно, вы искали':'Совпадений нет'):
+   recentIds.length?'Недавно смотрели':'На витрине';
+  const results=alternative?[alternative]:items.slice(0,8);
+  list.innerHTML=results.map(f=>`<button type="button" class="finder-row" data-quick-id="${f.id}">
+   ${cartThumbnail({id:f.id,ml:20})}<span><strong>${safe(f.name)}</strong><small>${safe(f.notes)}</small></span><b aria-hidden="true">→</b>
+  </button>`).join('')||'<p>Попробуйте часть названия или ноту, например «ваниль».</p>';
+  list.scrollTop=0;
+  showAll.textContent=q?(items.length?'В каталог · '+items.length:'Искать в каталоге'):'Весь каталог · '+fragrances.length;
+  showAll.dataset.query=q?input.value.trim():'';
+ }
+ $('finderChips').innerHTML=scentNoteFilters.slice(0,4).map(([id,name])=>'<button type="button" data-quick-note="'+id+'">'+name+'</button>').join('');
+ $('finderChips').onclick=e=>{
+  const chip=e.target.closest('[data-quick-note]');if(!chip)return;
+  input.value=chip.textContent;finderResults();input.focus();
+ };
+ function fitFinder(){
+  const height=Math.floor(window.visualViewport?.height||window.innerHeight);
+  finder.style.setProperty('--finder-height',height+'px');
+  finder.classList.toggle('finder-compact',height<415);
+ }
+ $('headerSearch').onclick=()=>{
+  fitFinder();window.visualViewport?.addEventListener('resize',fitFinder);
+  prune();input.value='';finderResults();finder.showModal();input.focus();
+ };
+ $('finderClose').onclick=()=>finder.close();
+ $('finderClear').onclick=()=>{input.value='';finderResults();input.focus()};
+ input.oninput=finderResults;
+ $('finderForm').onsubmit=e=>{
+  e.preventDefault();
+  const query=showAll.dataset.query;
+  finder.close();marketCatalog('all','all',query);
+ };
+ list.onclick=e=>{
+  const row=e.target.closest('[data-quick-id]');if(!row)return;
+  finder.close();navigate('fragrance/'+row.dataset.quickId);
+ };
+ finder.addEventListener('keydown',e=>{
+  if(e.isComposing||!['ArrowDown','ArrowUp'].includes(e.key))return;
+  const nodes=[input,...list.querySelectorAll('button')],i=nodes.indexOf(e.target);
+  if(i<0)return;
+  e.preventDefault();nodes[(i+(e.key==='ArrowDown'?1:-1)+nodes.length)%nodes.length].focus();
+ });
+ finder.addEventListener('close',()=>{
+  if(finder.open)return;
+  window.visualViewport?.removeEventListener('resize',fitFinder);
+  input.value='';showAll.dataset.query='';list.replaceChildren();
+ });
  function sync(page){
+  if(finder.open)finder.close();
   if(panel.open)panel.close();
   if(page.startsWith('fragrance/')&&record){
    const id=page.slice(10);
