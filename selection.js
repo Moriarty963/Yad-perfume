@@ -103,8 +103,36 @@
 
  const panel=$('miniChooser'),options=$('miniOptions'),query=$('miniQuery'),submit=$('miniAdd'),status=$('miniStatus');
  let selected=[],source='all',editing=null,autoFill=false;
- function draft(){return uniqueIds(load(draftKey,true)).slice(0,3)}
+ let draftIds=uniqueIds(load(draftKey,true)).slice(0,3);
+ function draft(){return draftIds.slice()}
+ function updateDraft(ids){
+  draftIds=ids?uniqueIds(ids).slice(0,3):[];
+  save(draftKey,ids,true);
+ }
+ const layout=$('miniLayout');
+ let gallery=true;
+ try{gallery=localStorage.getItem('yad-mini-layout')!=='list'}catch{}
+ const miniArt=f=>'<i aria-hidden="true" class="mini-art" data-scent-art="'+f.id+'"><img loading="lazy" decoding="async" src="'+safe(yadProductImage(f.id,6).src)+'" alt="" onerror="this.onerror=null;this.src=yadDigitalBottle(this.parentElement.dataset.scentArt,6);this.dataset.preview=1"></i>';
+ layout.onclick=()=>{
+  gallery=!gallery;
+  try{localStorage.setItem('yad-mini-layout',gallery?'gallery':'list')}catch{}
+  renderOptions();
+ };
+ function refreshTrio(){
+  const n=draft().length;
+  if(!sharedCollection)$('catalogTrio').textContent=n?'Набор · '+n+' из 3 · '+rub(discoveryPrice):'3 × 6 мл за '+rub(discoveryPrice);
+ }
+ function prepareTrio(id){
+  const current=draft(),button=$('buyTrio');
+  const label=current.includes(id)?'Уже в наборе · Посмотреть':current.length===3?'Изменить набор':'В набор 3 × 6 мл';
+  button.textContent=label+' · '+rub(discoveryPrice)+' →';
+  button.onclick=()=>{
+   $('quickBuy').close();
+   open([id]);
+  };
+ }
  function banner(){
+  refreshTrio();
   const n=draft().length;
   $('miniBannerText').textContent=(n?'Выбрано '+n+' из 3':'Три флакона по 6 мл')+' · '+rub(discoveryPrice);
   document.querySelector('.mini-invite-action').textContent=(n?'Продолжить выбор':'Собрать набор')+' →';
@@ -131,7 +159,7 @@
   const rest=total-discoveryPrice*quantity;
   review.innerHTML=selected.map(id=>{
    const f=byId.get(id);
-   return '<button type="button" class="mini-swap" data-swap="'+id+'" aria-label="Заменить '+safe(f.name)+'"><span><strong>'+safe(f.name)+'</strong><small>'+safe(f.notes)+'</small></span><span>Заменить</span></button>';
+   return '<button type="button" class="mini-swap" data-swap="'+id+'" aria-label="Заменить '+safe(f.name)+'">'+miniArt(f)+'<span><strong>'+safe(f.name)+'</strong><small>'+safe(f.notes)+'</small></span><span>Заменить</span></button>';
   }).join('')+
    '<div class="mini-bill"><div><span>Набор 3 × 6 мл'+(quantity>1?' × '+quantity:'')+'</span><span>'+rub(discoveryPrice*quantity)+'</span></div>'+
    (rest?'<div><span>Другие товары</span><span>'+rub(rest)+'</span></div>':'')+
@@ -172,7 +200,7 @@
   source='all';
   query.value='';
   selected=selected.filter(id=>id!==button.dataset.swap);
-  if(!editing&&!autoFill)save(draftKey,selected,true);
+  if(!editing&&!autoFill)updateDraft(selected);
   renderOptions();
   query.focus({preventScroll:true});
  };
@@ -204,6 +232,9 @@
  }
  function renderOptions(){
   $('miniTabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.miniSource===source)));
+  layout.hidden=source==='ideas';
+  layout.textContent=gallery?'Списком':'С фото';
+  options.classList.toggle('photo-grid',gallery&&source!=='ideas');
   if(source==='ideas'){
    renderIdeas();options.scrollTop=0;renderPicks();return;
   }
@@ -212,7 +243,7 @@
   const pool=source==='collection'&&sharedCollection?sharedCollection.items:source==='loved'?uniqueIds(favorites.slice().reverse()).map(id=>byId.get(id)):
     source==='suggested'?shortlist.map(id=>byId.get(id)):fragrances;
   const rows=pool.filter(f=>scentMatches(f,terms));
-  options.innerHTML=rows.map(f=>'<button type="button" data-scent="'+f.id+'"><span><strong>'+safe(f.name)+'</strong><small>'+
+  options.innerHTML=rows.map(f=>'<button type="button" data-scent="'+f.id+'">'+(gallery?miniArt(f):'')+'<span><strong>'+safe(f.name)+'</strong><small>'+
     safe(f.notes)+'</small></span></button>').join('');
   if(!rows.length){
    const msg=document.createElement('p');
@@ -232,7 +263,7 @@
   source=fromCollection&&sharedCollection.items.length>3?'collection':!autoFill&&!item&&currentPage()==='favorites'&&favorites.length?'loved':'all';
   query.value='';
   renderOptions();
-  if(!item&&!autoFill&&selected.length)save(draftKey,selected,true);
+  if(!item&&!autoFill&&selected.length)updateDraft(selected);
   if(ids.length===1&&!selected.includes(ids[0]))status.textContent='Уберите один аромат, чтобы добавить '+byId.get(ids[0]).name+'.';
   panel.showModal();
   $('miniHeading').focus({preventScroll:true});
@@ -250,7 +281,7 @@
  function toggle(id){
   if(selected.includes(id))selected=selected.filter(x=>x!==id);
   else if(byId.has(id)&&selected.length<3)selected.push(id);
-  if(!editing&&!autoFill)save(draftKey,selected,true);
+  if(!editing&&!autoFill)updateDraft(selected);
   if(query.value||source!=='all'){query.value='';if(!validMinis(selected)&&source==='ideas')source='all';renderOptions()}else renderPicks();
  }
  $('miniClose').onclick=()=>panel.close();
@@ -263,7 +294,7 @@
   if(idea){
    selected=ideas[Number(idea.dataset.idea)].ids.slice();
    source='all';
-   if(!editing&&!autoFill)save(draftKey,selected,true);
+   if(!editing&&!autoFill)updateDraft(selected);
    renderOptions();$('miniHeading').focus({preventScroll:true});return;
   }
   const el=e.target.closest('[data-scent]');if(!el)return;
@@ -303,7 +334,7 @@
    if(editing)cart.splice(cart.indexOf(editing),1);
   }else if(editing)editing.scents=scents;
   else cart.push({id:'discovery',ml:0,title:discoveryTitle,variant:'discovery',scents,price:discoveryPrice,qty:1});
-  if(!editing&&(!autoFill||signature(draft())===signature(scents)))save(draftKey,null,true);
+  if(!editing&&(!autoFill||signature(draft())===signature(scents)))updateDraft(null);
   panel.close();persist();
   if(!editing)navigate('cart');
  };
@@ -435,9 +466,10 @@
    recent=[{id,at:Date.now()},...recent.filter(v=>v?.id!==id)];
    prune();
   }
+  refreshTrio();
   if(page==='home'){banner();renderShelf()}
  }
- window.YadSelection={open,edit,sync};
+ window.YadSelection={open,edit,sync,prepareTrio,refreshTrio};
  sync(currentPage());
  // Direct entry for links shared by the shop.
  const params=new URLSearchParams(location.search);
