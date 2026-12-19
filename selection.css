@@ -227,7 +227,7 @@ body:has(#bottleEditor[open]){overflow:hidden}
 #bottleEditor [hidden]{display:none}
 #bottleEditor::backdrop{background:#101b15a1;backdrop-filter:blur(4px)}
 #bottleEditor button{cursor:pointer;background:transparent;color:inherit;border:1px solid #ddd7cc;border-radius:12px;min-height:44px;font:14px Arial,sans-serif}
-#bottleEditor button:focus-visible,#editBottleColor:focus-visible{outline:2px solid #936533;outline-offset:1px}
+#bottleEditor button:focus-visible{outline:2px solid #936533;outline-offset:1px}
 .edit-bottle-head,.edit-bottle-foot{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;gap:10px;flex-shrink:0}
 .edit-bottle-head{padding-bottom:10px}
 .edit-bottle-head small{font:600 10px Arial,sans-serif;letter-spacing:.13em;color:#846442}
@@ -237,13 +237,10 @@ body:has(#bottleEditor[open]){overflow:hidden}
 #editBottleQty,#editBottleHint{font:13px/1.4 Arial,sans-serif;color:#625b50;margin:0 0 12px}
 #editBottleHint{margin:10px 0 0}
 #editBottleHint:empty{display:none}
-#editBottleSizes,#editBottleExtras>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#editBottleSizes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 #bottleEditor #editBottleSizes button{padding:10px 2px;background:#fff;font:18px Georgia,serif}
 #editBottleSizes small{display:block;font:13px Arial,sans-serif;margin-top:4px}
-#bottleEditor #editBottleSizes button[aria-pressed=true],#bottleEditor button[data-pack][aria-pressed=true]{color:white;background:#253526;border-color:#253526}
-#editBottleExtras>div{margin-top:12px;grid-template-columns:1fr 1.3fr}
-#editColorLabel{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:10px}
-#editBottleColor{min-width:0;min-height:44px;padding:7px;border-radius:10px;border:1px solid #d9d3c8;background:white;color:#263525;font:16px Arial,sans-serif}
+#bottleEditor #editBottleSizes button[aria-pressed=true]{color:white;background:#253526;border-color:#253526}
 .edit-bill{display:grid;gap:7px;padding:14px;background:#f2eee6;margin-top:14px;border-radius:12px}
 .edit-bill>div{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .edit-bill>div:last-child{padding-top:8px;border-top:1px solid #dbd3c6;font-size:16px}
@@ -260,7 +257,7 @@ body:has(#bottleEditor[open]){overflow:hidden}
 }
 @media(max-height:610px){
  #editBottleHint,#editBottleQty{font-size:12px;margin-block:4px}
- #editBottleExtras>div,#editColorLabel,.edit-bill{margin-top:7px}
+ .edit-bill{margin-top:7px}
 }
 
 /* Checkout */
@@ -375,3 +372,5 @@ body:has(#repeatOrder[open]){overflow:hidden}
  #repeatOrder[open]{display:block}
  #repeatItems{overflow:visible}
 }
+
+#glassUpdate{margin:12px;padding:12px 14px;background:#eef2e9;border-radius:12px;font:14px/1.45 Arial,sans-serif;color:#273524}
