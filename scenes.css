@@ -76,3 +76,25 @@
 #fragranceDetail .atelier-stage[data-scent-art]:has(.yad-detail-hero-photo[data-composed=true]){
  background:radial-gradient(ellipse 26% 3% at 53% 82.4%,#2c140bb0,transparent),linear-gradient(148deg,var(--light,transparent),transparent 58%,var(--edge,transparent)),var(--portrait,var(--botanical) var(--sx) var(--sy)/322.414% 306.114% no-repeat),#f1e7db!important;
 }
+/* Keep the same set while changing the glass silhouette. */
+#fragranceDetail .atelier-stage{touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+#fragranceDetail .cycle-volume{position:absolute;top:50%;transform:translateY(-50%);z-index:6;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;color:#28291e;background:#fffdf5dd;box-shadow:0 2px 9px #28180220;cursor:pointer}
+#fragranceDetail .cycle-volume[data-cycle="-1"]{left:10px}
+#fragranceDetail .cycle-volume[data-cycle="1"]{right:10px}
+#fragranceDetail .cycle-volume svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.6}
+#fragranceDetail .cycle-volume:hover{background:white}
+#buySizes button small{font:11px/1.2 Arial,sans-serif;color:#645a4a;white-space:nowrap}
+#buyPhoto[data-scent-art]:has(img:not([data-fallback-applied])){background:radial-gradient(ellipse 29% 3% at 53% 82%,#2c140bb0,transparent),linear-gradient(148deg,var(--light,transparent),transparent 58%,var(--edge,transparent)),var(--portrait,#eee5d9)!important}
+#fragranceDetail .atelier-stage img[data-bottle][data-composed=true],
+#quickBuy #buyPhoto img[data-bottle]:not([data-fallback-applied]){
+ position:absolute!important;inset:0!important;margin:auto!important;height:100%!important;width:auto!important;max-width:none!important;
+ aspect-ratio:1122/1402;transform:translateY(var(--adjust,0%))!important;object-fit:contain!important;clip-path:var(--glass)!important;pointer-events:none
+}
+[data-bottle="6"]{--adjust:-2%;--glass:polygon(43.6% 21.7%,44.4% 21.35%,55.6% 21.35%,56.4% 21.7%,56.4% 36.3%,57.2% 36.7%,57.2% 83.8%,55% 84.4%,45% 84.4%,42.8% 83.8%,42.8% 36.7%,43.6% 36.3%)}
+[data-bottle="10"]{--adjust:-4%;--glass:polygon(43.5% 13.6%,50% 13.1%,56.5% 13.6%,56.5% 34.2%,57.4% 35.4%,57.4% 85.4%,54% 86%,46% 86%,42.6% 85.4%,42.6% 35.4%,43.5% 34.2%)}
+[data-bottle="20"]{--glass:polygon(39% 16%,41% 15.6%,50% 15.3%,59% 15.6%,61% 16%,61% 34.6%,59% 34.8%,59% 37.7%,62% 38.5%,64.3% 39.9%,65.6% 42%,65.6% 81%,64% 82%,56% 82.4%,44% 82.4%,36% 82%,34.4% 81%,34.4% 42%,35.7% 39.9%,38% 38.5%,41% 37.7%,41% 34.8%,39% 34.6%)}
+[data-bottle="30"]{--glass:polygon(50% 19.3%,55% 20%,60% 22%,63.5% 26%,64.6% 30%,64% 35%,60% 40%,57% 41.5%,62% 42.6%,62% 43.4%,68% 44%,71% 47%,70.6% 79%,69% 81%,64% 82%,36% 82%,31% 81%,29.4% 79%,29% 47%,32% 44%,38% 43.4%,38% 42.6%,43% 41.5%,40% 40%,36% 35%,35.4% 30%,36.5% 26%,40% 22%,45% 20%)}
+[data-bottle="50"]{--adjust:-4%;--glass:polygon(50% 13.3%,56% 14.2%,61% 17%,64.4% 21%,65.4% 26%,64% 31%,59% 36%,63% 37%,63% 38%,70% 39%,72.7% 43%,72.7% 83%,70% 85%,62% 86%,38% 86%,30% 85%,27.3% 83%,27.3% 43%,30% 39%,37% 38%,37% 37%,41% 36%,36% 31%,34.6% 26%,35.6% 21%,39% 17%,44% 14.2%)}
+[data-bottle="100"]{--adjust:-2.7%;--glass:polygon(50% 7.6%,56% 9%,61% 12%,64% 17%,64% 23%,61% 29%,58% 31%,70% 32.5%,74% 34%,76.5% 39%,76% 84%,73% 86%,66% 87%,34% 87%,27% 86%,24% 84%,23.5% 39%,26% 34%,30% 32.5%,42% 31%,39% 29%,36% 23%,36% 17%,39% 12%,44% 9%)}
+#fragranceDetail .atelier-stage img[data-bottle="100"][data-composed=true],#quickBuy #buyPhoto img[data-bottle="100"]:not([data-fallback-applied]){aspect-ratio:1199/1312!important;left:50%!important;right:auto!important;transform:translate(-50%,var(--adjust)) scale(.94)!important}
+@media(max-height:600px){#buySizes button{padding:7px 0;gap:3px}}
