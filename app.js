@@ -8,17 +8,76 @@ const fragrances=YAD_CATALOG_ROWS.map(([id,name,notes,family,audience])=>({id,na
 const audienceLabels={men:'Мужской',women:'Женский',unisex:'Унисекс'};
 const fragranceFamilyLabels={fresh:'Свежий',woody:'Древесный',floral:'Цветочный',intense:'Насыщенный'};
 const fragranceStories={
-immensite:'Бодрое цитрусовое начало с пряным имбирём и тёплой амбровой глубиной.',
-imagination:'Чистое, светлое сочетание цитруса, воздушного чая и нероли.',
-escentric02:'Сдержанная композиция вокруг амброксана с мягким мускусом и ирисом.',
-tygar:'Контраст сочного грейпфрута и сухого древесного характера.',
-aventus:'Яркое фруктовое начало, дымно-древесный акцент и мягкий мускус.',
-kirke:'Сочный фруктовый характер с мягкой ванилью и мускусным шлейфом.',
-blackpepper:'Пряная энергия чёрного перца на спокойной древесной основе.',
-amberwood:'Глубокая амброво-древесная композиция с тёплыми специями.',
-tilia:'Нежное цветочное настроение с липовым цветом и медовыми оттенками.',
-megamare:'Прохладный морской характер с солёными и амбровыми акцентами.',
-bibliotheque:'Атмосфера старинной библиотеки: слива и фиалка встречаются с кожаными и древесными оттенками, а ваниль смягчает шлейф. Интерпретация YAD по мотивам Bibliothèque от Byredo.'
+ "de-blue": "Горечь грейпфрута и острота имбиря на фоне дымного ладана.",
+ "b683": "Пряный шафран оттеняет прохладную зелень листа фиалки. Амброксан придаёт композиции сухое тепло.",
+ "shaik-77": "Хрустящее яблоко освежает лаванду, а мускус смягчает её травяную терпкость.",
+ "happiness": "Ваниль и лакрица дают густую сладость, которую разбавляет горчинка бергамота.",
+ "acqua": "Морская прохлада, брызги лайма и мягкость белого мускуса.",
+ "venetian-bergamot": "Свежий бергамот подчёркивает сливочное звучание гардении и сандала.",
+ "baccarat": "Тёплая амбра и еловая смола с тонкой пряной нотой шафрана.",
+ "eclat": "Воздушный пион и фруктовый оттенок османтуса согреты амброй.",
+ "devils-intrigue": "Мягкий сандал и ваниль обрамляют нежный османтус.",
+ "ange-ou-demon": "Белая лилия в тёплом пряном облаке шафрана и ванили.",
+ "aphrodisiac": "Белые цветы и ваниль смягчают выразительную кожаную ноту.",
+ "lost-cherry": "Кислая вишня, горький миндаль и округлая сладость ванили напоминают вишнёвый десерт.",
+ "terre": "Сочность апельсина встречается с перечной остротой и сухим ветивером.",
+ "sauvage": "Прохладный бергамот и покалывающий сычуаньский перец на фоне амброксана.",
+ "fleur-narcotique": "Сочный личи придаёт лепесткам пиона фруктовую сладость. Мускус делает её мягче.",
+ "hayati": "Малина со сливками и тёплой ванилью для любителей ягодных десертов.",
+ "escentric02": "Мускус и амброксан подчёркивают бархатистый древесный характер Iso E Super.",
+ "erba-pura": "Яркий фруктовый аккорд с бальзамической теплотой и мягким мускусом.",
+ "aqva-marine": "Прозрачная водная свежесть с терпким грейпфрутом и сухим кедром.",
+ "aventus": "Сочный ананас и бергамот на контрасте с древесной нотой берёзы.",
+ "black-afgano": "Тёмная смолистая древесина уда с прохладным зелёным акцентом.",
+ "homme-sport": "Лимон и имбирь звучат ярче рядом с хвойной свежестью розмарина.",
+ "1-million": "Сладкий мандарин и корица на тёплом амбровом фоне.",
+ "eau-fraiche": "Чистая лимонная свежесть с сухим кедром и мягким мускусом.",
+ "kirke": "Сочная кислинка маракуйи, прохладный ландыш и мягкий мускус.",
+ "cherry": "Вишня в сахарной пудре маршмеллоу с мягким замшевым оттенком.",
+ "apres-lamour-no-4": "Терпкая лимонная цедра и щепотка специй поверх нежного мускуса.",
+ "good-girl": "Белый букет из жасмина и цветов апельсина с мускусной мягкостью.",
+ "bal-dafrique": "Звонкий бергамот, пудровая фиалка и сухая трава ветивера.",
+ "atlantiqve": "Морской ветер с брызгами цитрусов и травянистой терпкостью ветивера.",
+ "blackpepper": "Чёрный перец задаёт остроту, а древесина и амбра добавляют сухое тепло.",
+ "tobacco-vanille": "Душистый табачный лист с густой сладостью сухофруктов и ванили.",
+ "roses-musk": "Роза в центре цветочного букета на мягком мускусном фоне.",
+ "bad-boys": "Пряная кола с корицей и сухим кедровым оттенком.",
+ "invictus": "Морская свежесть и терпкий лавр над солоноватой серой амброй.",
+ "naxos": "Лаванда освежает насыщенную смесь мёда и табака.",
+ "psychedelic-love": "Пудровый гелиотроп и густой иланг-иланг обволакивает смолистая мирра.",
+ "funny": "Свежесть зелёного чая с горьким апельсином и тонкой нотой кедра.",
+ "bitter-peach": "Спелый персик в тёплом сочетании рома и ванили.",
+ "fireplace": "Тёплый каштан и ваниль с пряным акцентом гвоздики.",
+ "amberwood": "Прохладная пряность кардамона оттеняет тёплую амбру и сухой кедр.",
+ "bright-crystal": "Кислинка юзу освежает нежный пион и мягкий мускус.",
+ "lust-in-paradise": "Лёгкие лепестки пиона на чистом мускусном фоне.",
+ "la-vie-est-belle": "Пряный чёрный перец оттеняет тёплую амбру и древесину.",
+ "red-tobacco": "Пряная корица, землистые пачули и насыщенный табак.",
+ "ombre-leather": "Гладкая тёмная кожа с тёплым отблеском амбры.",
+ "212vip": "Сладкая ваниль и сливочная гардения с согревающей нотой рома.",
+ "chance": "Жасмин на контрасте с глубокой землистостью пачули.",
+ "clinique-happy": "Сочный мандарин, лёгкая фрезия и прохладная зелень кипариса.",
+ "ganymede": "Холодный минеральный аккорд, тёплый шафран и нежный османтус.",
+ "rehab": "Лаванда добавляет прохлады сухому кедру и мягкому сандалу.",
+ "megamare": "Бергамот подчёркивает солёную морскую свежесть, а мускус придаёт ей мягкость.",
+ "blue-seduction": "Сочная дыня и солёная морская вода на древесном фоне.",
+ "tilia": "Липовый цвет и пудровый гелиотроп с тёплым оттенком амброфикса.",
+ "blackberry-and-bay": "Терпкость ягод, нежные цветы и мягкий мускус.",
+ "vanilla-extasy": "Спелый абрикос с ванилью и сладкой смолой бензоина.",
+ "symphony": "Цитрусовые брызги поверх лёгкого цветочного букета с мускусом.",
+ "tygar": "Грейпфрут с горчинкой, острый имбирь и сухое тепло амброксана.",
+ "tribute": "Пряность мускатного ореха на мягком фоне амбры и мускуса.",
+ "nomade": "Сладкая слива мирабель и фрезия на контрасте с влажным дубовым мхом.",
+ "limperatrice-3": "Кислинка киви и свежесть арбуза с зелёной нотой лимонного дерева.",
+ "blue-talisman": "Сочная груша с цветком апельсина и чистым мускусом.",
+ "montabaco": "Терпкий чай с кардамоном и душистым табачным листом.",
+ "l-12-12-white": "Терпкий грейпфрут, солнечный иланг-иланг и сухой кедр.",
+ "immensite": "Водная свежесть и яркий грейпфрут на тёплом фоне амброксана.",
+ "imagination": "Терпкость чёрного чая, яркая цедра цитрона и нежный нероли.",
+ "bombshell": "Кисло-сладкая маракуйя и воздушный пион с нежной мускусной нотой.",
+ "bois-imperial": "Пряная зелень базилика подчёркивает древесный характер акигалавуда и пачули.",
+ "joy": "Бергамот освежает нежный жасмин и белый мускус.",
+ "bibliotheque": "Слива и фиалка напоминают о сладкой пудре. Кожа и пачули придают глубину, ваниль смягчает композицию."
 };
 // Describe the fragrance itself, never the size or bottle. Unknown scents use
 // only the catalogue's documented family and notes — not invented pyramids.
@@ -834,7 +893,7 @@ const unchanged=shownIds.length>0&&renderedCatalogIds.length===shownIds.length&&
 const toRender=unchanged?[]:append?shown.slice(renderedCatalogIds.length):shown;
 $('catalogCount').textContent=items.length===0?'Ничего не найдено':`Показано ${shown.length} из ${items.length} ароматов`;syncNoteOptions(items.length);syncCatalogFilterUI(items.length);
 const giftHighlight=$('giftCatalogHighlight');if(giftHighlight){const showGift=!sharedCollection&&currentPage()==='catalog'&&!favoritesOnly&&!query&&family==='all'&&audience==='all'&&!activeScentNote&&sort==='default';giftHighlight.hidden=!showGift;if(showGift&&!giftHighlight.firstElementChild)giftHighlight.innerHTML=giftSetCardMarkup()}
-const markup=toRender.map((f,index)=>`<article class="product" data-card-detail="${f.id}"><div data-atmosphere="${scentScene(f)}" class="product-art scene-${f.family} " style="--glow:${f.glow}"><div class="scene-backdrop" aria-hidden="true"><i class="scene-light"></i><i class="scene-ridge ridge-one"></i><i class="scene-ridge ridge-two"></i><i class="scene-branch"></i><i class="scene-stone"></i><i class="scene-foreground"></i></div>${photoMarkup(20,f.id,!append&&index<2)}<div class="yad-product-bottle volume-20" aria-hidden="true"><div class="yad-cap"></div><div class="yad-collar"></div><div class="yad-glass"><div class="yad-tube"></div><div class="yad-label"><span>YAD PERFUME</span><strong>${safe(f.name)}</strong><small>EXTRAIT DE PARFUM<br><span class="bottle-volume">20 мл</span></small></div></div></div><button type="button" class="favorite-toggle" data-favorite="${f.id}" aria-pressed="${favorites.includes(f.id)}" aria-label="${favorites.includes(f.id)?'Убрать из избранного':'В избранное'}: ${safe(f.name)}">${favorites.includes(f.id)?'♥':'♡'}</button><button type="button" class="product-compare" data-compare="${f.id}" title="Сравнить"></button></div>
+const markup=toRender.map((f,index)=>`<article class="product" data-card-detail="${f.id}"><div data-atmosphere="${scentScene(f)}" data-scent-art="${f.id}" class="product-art scene-${f.family} " style="--glow:${f.glow}"><div class="scene-backdrop" aria-hidden="true"><i class="scene-light"></i><i class="scene-ridge ridge-one"></i><i class="scene-ridge ridge-two"></i><i class="scene-branch"></i><i class="scene-stone"></i><i class="scene-foreground"></i></div>${photoMarkup(20,f.id,!append&&index<2)}<div class="yad-product-bottle volume-20" aria-hidden="true"><div class="yad-cap"></div><div class="yad-collar"></div><div class="yad-glass"><div class="yad-tube"></div><div class="yad-label"><span>YAD PERFUME</span><strong>${safe(f.name)}</strong><small>EXTRAIT DE PARFUM<br><span class="bottle-volume">20 мл</span></small></div></div></div><button type="button" class="favorite-toggle" data-favorite="${f.id}" aria-pressed="${favorites.includes(f.id)}" aria-label="${favorites.includes(f.id)?'Убрать из избранного':'В избранное'}: ${safe(f.name)}">${favorites.includes(f.id)?'♥':'♡'}</button><button type="button" class="product-compare" data-compare="${f.id}" title="Сравнить"></button></div>
  <div class="product-info">
   <h3><a class="product-detail-link" href="/fragrance/${f.id}" data-detail="${f.id}">${safe(f.name)}</a></h3>
   <p class="catalog-notes">${safe(f.notes)}</p>
@@ -1415,16 +1474,17 @@ function refreshDetailPrice(added=false){
 }
 // Display only facets supported by the notes listed for this particular scent.
 const facets=[
- ['Цитрусы',/цитр|лимон|бергамот|грейпфрут|юзу|мандарин|апельсин|лайм/,'#dbaf42'],
+ ['Цитрусы',/цитр|лимон|бергамот|грейпфрут|юзу|мандарин|апельсин|ла[ий]м/,'#dbaf42'],
  ['Море',/морск|водн/,'#6f9ca5'],
  ['Цветы',/роз[аы]|лаванд|нероли|фрези|жасмин|цвет|пион|гелиотроп|османтус|иланг|фиалк|ландыш|гардени/,'#c98994'],
  ['Дерево',/кипарис|кедр|древес|сандал|ветивер|берез|акигалавуд|пачули|^уд$/,'#896042'],
  ['Пряности',/гвоздик|перец|специ|имбир|кориц|шафран|кардамон|мускат/,'#bc6a39'],
- ['Фрукты',/фрукт|ананас|ябло|манго|ягод|вишн|груш|киви|слив[аы]|персик|арбуз|дыня|маракуй|абрикос|малин/,'#b6554e'],
+ ['Фрукты',/фрукт|ананас|ябло|манго|ягод|вишн|груш|киви|слив[аы]|персик|арбуз|дыня|мараку[ий]|личи|абрикос|малин/,'#b6554e'],
  ['Сладость',/ванил|маршмеллоу|мед$|карамел|шоколад|сахар|пралине/,'#d7b78b'],
  ['Зелень и чай',/ча[ий]|зелен|мох|базилик|лавр|розмарин|мят/,'#728564'],
- ['Амбра',/амбр/,'#ad7e47'],['Мускус',/мускус/,'#c0ad99'],
- ['Кожа',/кож|замш/,'#694d3e'],['Табак',/табак|табач/,'#825234']
+ ['Амбра',/амбр(а$|ов)/,'#ad7e47'],['Мускус',/мускус/,'#c0ad99'],
+ ['Кожа',/кож|замш/,'#694d3e'],['Табак',/табак|табач/,'#825234'],
+ ['Минеральные ноты',/минерал/,'#91a7af'],['Смолы',/смол|бензоин|мирра|ладан/,'#915837'],['Амброксан',/амброксан/,'#ba9562']
 ];
 function scentPassport(f){
  const notes=f.notes.split(' · ').map(foldScent);
@@ -1484,7 +1544,7 @@ function renderFragranceDetail(id){
  const returnHref=returnPage==='home'?'/':returnPage==='favorites'?'/favorites':'/catalog';
  const returnLabel=returnPage==='home'?'← На главную':returnPage==='favorites'?'← В избранное':'← К результатам';
  const scene=`<img class="yad-detail-hero-photo" data-composed="true" src="${yadProductImage(id,20).src}" alt="Фотомакет YAD ${safe(f.name)}, 20 мл" loading="eager" decoding="async" onerror="this.onerror=null;this.dataset.composed='false';this.src=yadDigitalBottle('${id}',20);document.getElementById('detailImageStatus').textContent='Визуализация · 20 мл'">${yadMockupLabel(id,20)}`;
- $('fragranceDetail').innerHTML=`<div class="detail-breadcrumb"><a href="${returnHref}" data-detail-back>${returnLabel}</a></div><div class="detail-layout atelier-layout"><div class="detail-gallery atelier-gallery"><div class="detail-visual atelier-stage" data-atmosphere="${scentScene(f)}" data-gallery-current="full">${scene}<span class="detail-image-status" id="detailImageStatus">Фотомакет · 20 мл</span></div><div class="atelier-mini-gallery" role="group" aria-label="Просмотр флаконов по объёму">${Object.keys(prices).map(ml=>`<button type="button" data-gallery-size="${ml}" aria-label="Посмотреть флакон ${ml} мл" aria-pressed="${ml==='20'}" class="${ml==='20'?'active':''}"><img src="${yadProductImage(id,Number(ml)).src}" alt="" loading="lazy" onerror="this.onerror=null;this.src=yadDigitalBottle('${id}',${Number(ml)})">${yadMockupLabel(id,Number(ml))}<span>${ml} мл</span></button>`).join('')}</div></div><div class="detail-copy atelier-copy"><div class="detail-intro"><h1>${safe(f.name)}</h1>${f.id==='bibliotheque'?'<div class="yad-new-detail-tag">НОВИНКА YAD · ПО МОТИВАМ BYREDO BIBLIOTHÈQUE</div>':''}<div class="detail-profile"><span class="detail-audience" data-audience="${f.audience}">${audienceLabels[f.audience]}</span><span class="detail-family">${fragranceFamilyLabels[f.family]||"Ароматический"} характер</span></div><div class="detail-aroma-description"><span>ХАРАКТЕР АРОМАТА</span><p>${safe(aromaDescription(f))}</p></div>${scentPassport(f)}<div class="detail-note-section"><h2>Ноты композиции</h2><p class="note-tip">Нажмите на ноту, чтобы найти её в других ароматах.</p><ul class="detail-note-list">${notePalette(f)}</ul><div id="noteMatches" aria-live="polite" hidden></div></div></div><div class="detail-purchase atelier-purchase"><div class="detail-divider"></div><div class="atelier-selection-head"><div><div class="detail-label">Выберите объём</div></div></div><div class="detail-sizes atelier-volume-rail" role="group" aria-label="Выбор объёма">${Object.entries(prices).map(([ml,p])=>`<button type="button" data-detail-size="${ml}" aria-pressed="${ml==='20'}"><strong>${ml} мл</strong><small>${rub(p)}</small></button>`).join('')}</div><div class="atelier-format-caption" role="status" aria-live="polite"><span id="detailSizeHint">Удобный объём для повседневного использования.</span></div><div class="bottle-count"><span>Количество</span><div><button type="button" data-qty-step="-1" aria-label="Уменьшить количество">−</button><output id="bottleQty">1</output><button type="button" data-qty-step="1" aria-label="Увеличить количество">+</button></div></div><div id="detailShipping" aria-live="polite"></div><button type="button" id="detailAdd" class="detail-add">Добавить в корзину · <span id="detailButtonPrice">${rub(prices[20])}</span></button><div class="detail-secondary-actions"><button type="button" id="detailFavorite" class="detail-favorite" aria-pressed="${isFav}">${isFav?'♥ В избранном':'♡ Добавить в избранное'}</button><button type="button" id="detailShare" class="detail-share">Поделиться ароматом</button></div><button type="button" class="mini-detail" aria-haspopup="dialog" data-build-minis="${f.id}">В набор 3 × 6 мл · 990 ₽ <span aria-hidden="true">→</span></button><p class="detail-footnote">Парфюмерная интерпретация. Описание нот носит ознакомительный характер.</p></div></div></div><div class="detail-benefits detail-benefits-wide"><span>✧ 6 объёмов на выбор</span><span>◈ Подарочная упаковка</span><span>◇ Доставка по России</span></div><section id="yadReviewsRoot" class="yad-reviews" aria-label="Отзывы покупателей об аромате"></section><section class="atelier-related" aria-labelledby="atelierRelatedTitle"><div class="atelier-related-heading"><div><span>ОТКРОЙТЕ БОЛЬШЕ</span><h2 id="atelierRelatedTitle">Близкие по характеру</h2><p>Подобраны по семейству и нотам из коллекции YAD.</p></div><a href="/catalog" data-detail-back class="atelier-related-all">Вся коллекция <span aria-hidden="true">↗</span></a></div><div class="atelier-related-grid">${related.map(item=>`<a href="/fragrance/${item.id}" class="atelier-related-card" data-related-detail="${item.id}" aria-label="Открыть аромат ${safe(item.name)}"><span class="atelier-related-media"><img src="${yadProductImage(item.id,20).src}" alt="Флакон YAD ${safe(item.name)}, 20 мл" width="1122" height="1402" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=yadDigitalBottle('${item.id}',20)"></span><span class="atelier-related-copy"><span class="atelier-related-meta">${audienceLabels[item.audience]} · ${fragranceFamilyLabels[item.family]}</span><strong>${safe(item.name)}</strong><span class="atelier-related-notes">${safe(item.notes)}</span><span class="atelier-related-price">от ${rub(prices[6])}<span aria-hidden="true">↗</span></span></span></a>`).join('')}</div></section>`;
+ $('fragranceDetail').innerHTML=`<div class="detail-breadcrumb"><a href="${returnHref}" data-detail-back>${returnLabel}</a></div><div class="detail-layout atelier-layout"><div class="detail-gallery atelier-gallery"><div class="detail-visual atelier-stage" data-atmosphere="${scentScene(f)}" data-scent-art="${f.id}" data-gallery-current="full">${scene}<span class="detail-image-status" id="detailImageStatus">Фотомакет · 20 мл</span></div><div class="atelier-mini-gallery" role="group" aria-label="Просмотр флаконов по объёму">${Object.keys(prices).map(ml=>`<button type="button" data-gallery-size="${ml}" aria-label="Посмотреть флакон ${ml} мл" aria-pressed="${ml==='20'}" class="${ml==='20'?'active':''}"><img src="${yadProductImage(id,Number(ml)).src}" alt="" loading="lazy" onerror="this.onerror=null;this.src=yadDigitalBottle('${id}',${Number(ml)})">${yadMockupLabel(id,Number(ml))}<span>${ml} мл</span></button>`).join('')}</div></div><div class="detail-copy atelier-copy"><div class="detail-intro"><h1>${safe(f.name)}</h1>${f.id==='bibliotheque'?'<div class="yad-new-detail-tag">НОВИНКА YAD · ПО МОТИВАМ BYREDO BIBLIOTHÈQUE</div>':''}<div class="detail-profile"><span class="detail-audience" data-audience="${f.audience}">${audienceLabels[f.audience]}</span><span class="detail-family">${fragranceFamilyLabels[f.family]||"Ароматический"} характер</span></div><div class="detail-aroma-description"><span>ХАРАКТЕР АРОМАТА</span><p>${safe(aromaDescription(f))}</p></div>${scentPassport(f)}<div class="detail-note-section"><h2>Ноты композиции</h2><p class="note-tip">Нажмите на ноту, чтобы найти её в других ароматах.</p><ul class="detail-note-list">${notePalette(f)}</ul><div id="noteMatches" aria-live="polite" hidden></div></div></div><div class="detail-purchase atelier-purchase"><div class="detail-divider"></div><div class="atelier-selection-head"><div><div class="detail-label">Выберите объём</div></div></div><div class="detail-sizes atelier-volume-rail" role="group" aria-label="Выбор объёма">${Object.entries(prices).map(([ml,p])=>`<button type="button" data-detail-size="${ml}" aria-pressed="${ml==='20'}"><strong>${ml} мл</strong><small>${rub(p)}</small></button>`).join('')}</div><div class="atelier-format-caption" role="status" aria-live="polite"><span id="detailSizeHint">Удобный объём для повседневного использования.</span></div><div class="bottle-count"><span>Количество</span><div><button type="button" data-qty-step="-1" aria-label="Уменьшить количество">−</button><output id="bottleQty">1</output><button type="button" data-qty-step="1" aria-label="Увеличить количество">+</button></div></div><div id="detailShipping" aria-live="polite"></div><button type="button" id="detailAdd" class="detail-add">Добавить в корзину · <span id="detailButtonPrice">${rub(prices[20])}</span></button><div class="detail-secondary-actions"><button type="button" id="detailFavorite" class="detail-favorite" aria-pressed="${isFav}">${isFav?'♥ В избранном':'♡ Добавить в избранное'}</button><button type="button" id="detailShare" class="detail-share">Поделиться ароматом</button></div><button type="button" class="mini-detail" aria-haspopup="dialog" data-build-minis="${f.id}">В набор 3 × 6 мл · 990 ₽ <span aria-hidden="true">→</span></button><p class="detail-footnote">Парфюмерная интерпретация. Описание нот носит ознакомительный характер.</p></div></div></div><div class="detail-benefits detail-benefits-wide"><span>✧ 6 объёмов на выбор</span><span>◈ Подарочная упаковка</span><span>◇ Доставка по России</span></div><section id="yadReviewsRoot" class="yad-reviews" aria-label="Отзывы покупателей об аромате"></section><section class="atelier-related" aria-labelledby="atelierRelatedTitle"><div class="atelier-related-heading"><div><span>ОТКРОЙТЕ БОЛЬШЕ</span><h2 id="atelierRelatedTitle">Близкие по характеру</h2><p>Подобраны по семейству и нотам из коллекции YAD.</p></div><a href="/catalog" data-detail-back class="atelier-related-all">Вся коллекция <span aria-hidden="true">↗</span></a></div><div class="atelier-related-grid">${related.map(item=>`<a href="/fragrance/${item.id}" class="atelier-related-card" data-related-detail="${item.id}" aria-label="Открыть аромат ${safe(item.name)}"><span class="atelier-related-media"><img src="${yadProductImage(item.id,20).src}" alt="Флакон YAD ${safe(item.name)}, 20 мл" width="1122" height="1402" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=yadDigitalBottle('${item.id}',20)"></span><span class="atelier-related-copy"><span class="atelier-related-meta">${audienceLabels[item.audience]} · ${fragranceFamilyLabels[item.family]}</span><strong>${safe(item.name)}</strong><span class="atelier-related-notes">${safe(item.notes)}</span><span class="atelier-related-price">от ${rub(prices[6])}<span aria-hidden="true">↗</span></span></span></a>`).join('')}</div></section>`;
  $('fragranceDetail').dataset.fragrance=id;
  
  updateDetailVolumeHint(20);refreshDetailPrice();
@@ -1524,7 +1584,7 @@ $('fragranceDetail').addEventListener('click',e=>{
 
 function renderMarketHome(items){
  const featured=items||['bibliotheque','imagination','tygar','kirke'].map(id=>fragrances.find(f=>f.id===id));
- $('marketFeatured').innerHTML=featured.map(f=>`<article class="market-card"><a href="/fragrance/${f.id}" data-market-detail="${f.id}" data-atmosphere="${scentScene(f)}" class="market-card-photo scene-${f.family}" style="--glow:${f.glow}" aria-label="Открыть ${safe(f.name)}">${photoMarkup(20,f.id)}<div class="market-mini-bottle"><span>YAD</span><small>${safe(f.name)}</small></div></a><div class="market-card-copy"><span>${fragranceFamilyLabels[f.family]} · ${audienceLabels[f.audience]}</span><a href="/fragrance/${f.id}" data-market-detail="${f.id}">${safe(f.name)}</a><div class="market-card-bottom"><strong>от ${rub(prices[6])}</strong><button type="button" data-market-add="${f.id}" aria-label="Выбрать объём ${safe(f.name)}">→</button></div></div></article>`).join('');
+ $('marketFeatured').innerHTML=featured.map(f=>`<article class="market-card"><a href="/fragrance/${f.id}" data-market-detail="${f.id}" data-atmosphere="${scentScene(f)}" data-scent-art="${f.id}" class="market-card-photo scene-${f.family}" style="--glow:${f.glow}" aria-label="Открыть ${safe(f.name)}">${photoMarkup(20,f.id)}<div class="market-mini-bottle"><span>YAD</span><small>${safe(f.name)}</small></div></a><div class="market-card-copy"><span>${fragranceFamilyLabels[f.family]} · ${audienceLabels[f.audience]}</span><a href="/fragrance/${f.id}" data-market-detail="${f.id}">${safe(f.name)}</a><div class="market-card-bottom"><strong>от ${rub(prices[6])}</strong><button type="button" data-market-add="${f.id}" aria-label="Выбрать объём ${safe(f.name)}">→</button></div></div></article>`).join('');
 }
 function marketCatalog(family='all',audience='all',query='',note=''){
  navigate('catalog',{list:{family,audience,query,note}});
