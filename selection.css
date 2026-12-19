@@ -190,3 +190,75 @@ html:has(#miniChooser[open]){overflow:hidden}
 #detailShipping strong:last-child{white-space:nowrap}
 @media(max-width:360px){#fragranceDetail .unit-rate{font-size:10px}#detailShipping>div{font-size:12px}}
 @media(max-width:360px){#buyDock #dockBuy{font-size:12px;padding-inline:5px}}
+
+/* Cart lines */
+#cartItems .cart-row{display:grid;grid-template-columns:78px minmax(0,1fr);align-items:center;gap:4px 16px;padding:17px 0}
+#cartItems .cart-bottle-photo{grid-row:1/4;align-self:start;width:100%;height:auto;aspect-ratio:4/5;border-radius:12px;object-fit:contain}
+.cart-line-title,.cart-line-actions{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cart-line-title{align-items:baseline;color:#242c22}
+.cart-line-title strong{font:400 21px/1.1 Georgia,serif;letter-spacing:-.03em;overflow-wrap:anywhere}
+.cart-line-title b{font:600 15px Arial,sans-serif;white-space:nowrap}
+.cart-line-info{font:13px/1.45 Arial,sans-serif;color:#635c52;overflow-wrap:anywhere}
+#cartItems .cart-qty{margin-left:auto;display:flex;gap:0;align-items:center;border:1px solid #ded9ce;border-radius:30px;background:#fff}
+#cartItems .cart-qty button{min-width:42px;min-height:42px;padding:0;border:0;border-radius:50%;font:19px Arial,sans-serif;background:none;color:#243123}
+#cartItems .cart-qty span{min-width:22px;text-align:center;font:600 14px Arial,sans-serif}
+#cartItems .cart-line-actions .adjust-minis{font-weight:500;min-height:44px}
+#cartContinueCheckout{background:#243224}
+@media(max-width:500px){
+ #cartItems .cart-row{grid-template-columns:64px minmax(0,1fr);gap:5px 12px}
+ .cart-line-title strong{font-size:19px}
+ .cart-line-info{font-size:12px}
+ body[data-page=cart] #cartReviewBar{padding:14px;gap:10px}
+ #cartReviewBar .cart-review-eyebrow{display:none}
+ #cartContinueCheckout{min-height:48px}
+}
+@media(max-width:360px){
+ #cartItems .cart-row{grid-template-columns:52px minmax(0,1fr);column-gap:9px}
+ .cart-line-title b{font-size:13px}
+}
+@media(max-height:650px) and (max-width:760px){
+ body[data-page=cart] #cartReviewBar{position:static}
+}
+
+/* Change bottle without leaving the cart */
+body:has(#bottleEditor[open]){overflow:hidden}
+#bottleEditor{box-sizing:border-box;margin:auto;padding:0;width:min(460px,calc(100% - 24px));max-height:calc(100dvh - 32px - env(safe-area-inset-bottom) - env(safe-area-inset-top));border:0;border-radius:22px;background:#fffcf8;color:#232c22;box-shadow:0 12px 64px #16201840;overscroll-behavior:contain;color-scheme:light}
+#bottleEditor[open]{display:flex;flex-direction:column}
+#bottleEditor [hidden]{display:none}
+#bottleEditor::backdrop{background:#101b15a1;backdrop-filter:blur(4px)}
+#bottleEditor button{cursor:pointer;background:transparent;color:inherit;border:1px solid #ddd7cc;border-radius:12px;min-height:44px;font:14px Arial,sans-serif}
+#bottleEditor button:focus-visible,#editBottleColor:focus-visible{outline:2px solid #936533;outline-offset:1px}
+.edit-bottle-head,.edit-bottle-foot{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;gap:10px;flex-shrink:0}
+.edit-bottle-head{padding-bottom:10px}
+.edit-bottle-head small{font:600 10px Arial,sans-serif;letter-spacing:.13em;color:#846442}
+#editBottleTitle{font:400 27px/1.08 Georgia,serif;letter-spacing:-.035em;margin:5px 0 0;overflow-wrap:anywhere;color:inherit}
+#bottleEditor #editBottleClose{border-radius:50%;min-width:44px;font-size:23px}
+.edit-bottle-body{overflow:auto;overscroll-behavior:contain;padding:2px 20px 4px;font:14px/1.4 Arial,sans-serif}
+#editBottleQty,#editBottleHint{font:13px/1.4 Arial,sans-serif;color:#625b50;margin:0 0 12px}
+#editBottleHint{margin:10px 0 0}
+#editBottleHint:empty{display:none}
+#editBottleSizes,#editBottleExtras>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#bottleEditor #editBottleSizes button{padding:10px 2px;background:#fff;font:18px Georgia,serif}
+#editBottleSizes small{display:block;font:13px Arial,sans-serif;margin-top:4px}
+#bottleEditor #editBottleSizes button[aria-pressed=true],#bottleEditor button[data-pack][aria-pressed=true]{color:white;background:#253526;border-color:#253526}
+#editBottleExtras>div{margin-top:12px;grid-template-columns:1fr 1.3fr}
+#editColorLabel{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:10px}
+#editBottleColor{min-width:0;min-height:44px;padding:7px;border-radius:10px;border:1px solid #d9d3c8;background:white;color:#263525;font:16px Arial,sans-serif}
+.edit-bill{display:grid;gap:7px;padding:14px;background:#f2eee6;margin-top:14px;border-radius:12px}
+.edit-bill>div{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.edit-bill>div:last-child{padding-top:8px;border-top:1px solid #dbd3c6;font-size:16px}
+.edit-bottle-foot{padding-block:12px 18px}
+#bottleEditor #cancelBottle{padding:0 14px}
+#bottleEditor #saveBottle{flex:1;background:#253526;color:white;border:0;font-weight:600;min-height:48px}
+#bottleEditor #saveBottle:disabled{background:#e8e4da;color:#706b63;cursor:default}
+@media(max-width:360px),(max-height:640px){
+ .edit-bottle-head,.edit-bottle-foot{padding:10px 14px}
+ #editBottleTitle{font-size:23px}
+ .edit-bottle-body{padding-inline:14px}
+ #bottleEditor #editBottleSizes button{padding:6px 1px}
+ .edit-bill{padding:10px;gap:4px}
+}
+@media(max-height:610px){
+ #editBottleHint,#editBottleQty{font-size:12px;margin-block:4px}
+ #editBottleExtras>div,#editColorLabel,.edit-bill{margin-top:7px}
+}
