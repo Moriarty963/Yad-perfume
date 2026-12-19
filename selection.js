@@ -208,7 +208,7 @@
   }
   const terms=foldScent(query.value).split(/\s+/).filter(Boolean);
   const shortlist=source==='suggested'?uniqueIds([...favorites.slice().reverse(),...viewed(),...recommendations().map(x=>x.item.id)]):[];
-  const pool=source==='loved'?uniqueIds(favorites.slice().reverse()).map(id=>byId.get(id)):
+  const pool=source==='collection'&&sharedCollection?sharedCollection.items:source==='loved'?uniqueIds(favorites.slice().reverse()).map(id=>byId.get(id)):
     source==='suggested'?shortlist.map(id=>byId.get(id)):fragrances;
   const rows=pool.filter(f=>scentMatches(f,terms));
   options.innerHTML=rows.map(f=>'<button type="button" data-scent="'+f.id+'"><span><strong>'+safe(f.name)+'</strong><small>'+
@@ -223,12 +223,12 @@
   options.scrollTop=0;
   renderPicks();
  }
- function open(ids=[],item=null){
+ function open(ids=[],item=null,fromCollection=false){
   editing=item;
-  autoFill=ids.length>=2;
+  autoFill=fromCollection||ids.length>=2;
   const existing=draft();
   selected=item?uniqueIds(item.scents):autoFill?uniqueIds(ids):uniqueIds([...existing,...ids]).slice(0,3);
-  source=!autoFill&&!item&&currentPage()==='favorites'&&favorites.length?'loved':'all';
+  source=fromCollection&&sharedCollection.items.length>3?'collection':!autoFill&&!item&&currentPage()==='favorites'&&favorites.length?'loved':'all';
   query.value='';
   renderOptions();
   if(!item&&!autoFill&&selected.length)save(draftKey,selected,true);
@@ -364,7 +364,69 @@
   window.visualViewport?.removeEventListener('resize',fitFinder);
   input.value='';showAll.dataset.query='';list.replaceChildren();
  });
+ // Only the checked catalog IDs are included in a link. No profile or order data.
+ const chooser=$('shareCollection'),shareList=$('shareList'),copyButton=$('copyCollection'),nativeButton=$('sendCollection');
+ const checkedIds=()=>Array.from(shareList.querySelectorAll('input:checked'),el=>el.value);
+ function refreshShare(){
+  const n=checkedIds().length;
+  $('shareCount').textContent='Выбрано '+n+' из '+shareList.children.length;
+  $('shareToggle').textContent=n===shareList.children.length?'Снять все':'Выбрать все';
+  copyButton.disabled=n===0;
+  nativeButton.disabled=n===0;
+  $('shareFeedback').textContent='';
+  $('shareUrl').hidden=true;$('shareUrl').value='';
+  $('shareTrio').hidden=n!==3;
+ }
+ $('favoritesShare').onclick=()=>{
+  const ids=uniqueIds(favorites).reverse();
+  if(!ids.length)return;
+  shareList.innerHTML=ids.map(id=>{
+   const f=byId.get(id);
+   return `<label><input type="checkbox" value="${id}" checked>${cartThumbnail({id,ml:20})}<span><strong>${safe(f.name)}</strong><small>${safe(f.notes)}</small></span></label>`;
+  }).join('');
+  nativeButton.hidden=typeof navigator.share!=='function';
+  refreshShare();chooser.showModal();shareList.scrollTop=0;
+ };
+ $('shareClose').onclick=()=>chooser.close();
+ $('shareToggle').onclick=()=>{
+  const all=checkedIds().length===shareList.children.length;
+  shareList.querySelectorAll('input').forEach(el=>el.checked=!all);
+  refreshShare();
+ };
+ shareList.onchange=refreshShare;
+ $('shareTrio').onclick=()=>{
+  const ids=checkedIds();if(!validMinis(ids))return;
+  chooser.close();open(ids);
+ };
+ const collectionUrl=()=>location.origin+'/catalog?collection='+checkedIds().map(encodeURIComponent).join(',');
+ async function sendCollection(native){
+  const ids=checkedIds();if(!ids.length)return;
+  const url=collectionUrl();
+  const active=()=>chooser.open&&collectionUrl()===url;
+  if(native&&navigator.share){
+   try{await navigator.share({title:'Подборка ароматов YAD',text:'Моя подборка ароматов YAD',url});return}
+   catch(error){if(error.name==='AbortError'||!active())return}
+  }
+  try{
+   await navigator.clipboard.writeText(url);
+   if(active())$('shareFeedback').textContent='Ссылка скопирована';
+  }catch{
+   if(!active())return;
+   const field=$('shareUrl');field.value=url;field.hidden=false;field.focus();field.select();
+   $('shareFeedback').textContent='Скопируйте выделенную ссылку';
+  }
+ }
+ copyButton.onclick=()=>sendCollection(false);
+ nativeButton.onclick=()=>sendCollection(true);
+ chooser.addEventListener('close',()=>{if(!chooser.open)shareList.replaceChildren()});
+ $('catalogTrio').addEventListener('click',e=>{
+  if(!sharedCollection?.items.length)return;
+  e.stopPropagation();
+  const ids=sharedCollection.items.map(f=>f.id);
+  open(ids.length>3?[]:ids,null,true);
+ });
  function sync(page){
+  if(chooser.open)chooser.close();
   if(finder.open)finder.close();
   if(panel.open)panel.close();
   if(page.startsWith('fragrance/')&&record){

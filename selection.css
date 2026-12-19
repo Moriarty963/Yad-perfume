@@ -438,3 +438,58 @@ body:has(#quickSearch[open]){overflow:hidden}
 #quickSearch.finder-compact #finderCatalog{margin-top:5px;min-height:42px}
 #quickSearch.finder-compact .finder-row{padding-block:6px}
 #quickSearch.finder-compact .finder-row img{width:37px;height:46px}
+
+/* Favorite lists and shared links */
+#favoritesShare[hidden],#collectionTools[hidden],#shareCollection [hidden]{display:none}
+#favoritesShare{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:#344531;font:600 13px Arial;padding:0;min-height:44px;cursor:pointer}
+#collectionTools{margin-bottom:14px}
+#collectionTools>div{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}
+#collectionTools a{display:inline-flex;align-items:center;min-height:44px;font:13px Arial;color:#374535}
+#collectionHint{color:#75552e;font:14px/1.4 Arial;margin:5px 0 12px}
+#saveCollection{border:0;background:#233324;border-radius:12px;padding:10px 16px;min-height:45px;color:#fff;font:600 14px Arial;cursor:pointer}
+#saveCollection:disabled{background:#e5ecdf;color:#2e492f}
+#catalog.has-collection #catalogQuickAudiences,#catalog.has-collection .catalog-results-bar a,#catalog.has-collection #yadCatalogCampaign{display:none}
+body:has(#shareCollection[open]){overflow:hidden}
+#shareCollection{box-sizing:border-box;width:min(462px,calc(100% - 24px));max-height:calc(100dvh - 36px - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding:20px;margin:auto;border:0;border-radius:21px;background:#fffcf8;color:#242c21;color-scheme:light;overscroll-behavior:contain}
+#shareCollection[open]{display:flex;flex-direction:column}
+#shareCollection::backdrop{background:#112013aa;backdrop-filter:blur(5px)}
+#shareCollection button{cursor:pointer;background:none;color:#273526;border:0;font:600 13px Arial;min-height:44px;padding:0}
+.share-heading,.share-controls,.share-actions>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#shareTitle{font:29px Georgia,serif;letter-spacing:-.04em;margin:0}
+#shareCollection #shareClose{width:44px;border:1px solid #dcd4c9;border-radius:50%;font:24px Arial}
+#shareCollection p{font:14px/1.45 Arial;color:#635c52;margin:10px 0 4px}
+#shareCount{font:13px Arial;color:#65573e}
+#shareList{overflow:auto;overscroll-behavior:contain;border-block:1px solid #e6dfd4;min-height:78px}
+#shareList label{display:flex;align-items:center;gap:12px;cursor:pointer;padding:12px 0}
+#shareList label+label{border-top:1px solid #ece6dc}
+#shareList label:has(input:not(:checked)) img{opacity:.55}
+#shareList input{height:21px;width:21px;flex:0 0 21px;accent-color:#243423;margin:0}
+#shareList img{height:64px;width:51px;object-fit:contain;background:#f6eee5;border-radius:10px}
+#shareList strong{font:21px/1.1 Georgia,serif;letter-spacing:-.02em;overflow-wrap:anywhere}
+#shareList small{display:block;color:#645a50;font:13px/1.35 Arial;margin-top:4px}
+.share-actions{padding-top:12px}
+#shareCollection .share-actions>div button{flex:1;background:#233324;color:white;border-radius:11px;min-height:48px}
+#shareCollection #copyCollection:has(+ #sendCollection:not([hidden])){background:#f1ece2;color:#253224}
+#shareCollection button:disabled{opacity:.5}
+#shareCollection #shareTrio{width:100%;margin-bottom:8px;background:#f1e8d9;color:#504025;border-radius:10px}
+#shareUrl{padding:9px;font-size:16px;border:1px solid #d3cbbe;border-radius:8px;width:100%}
+#shareFeedback:not(:empty){display:block;font:13px Arial;text-align:center;padding:6px 0 12px}
+@media(max-width:365px),(max-height:620px){
+ #shareCollection{padding:13px}
+ #shareList label{padding:8px 0;gap:9px}
+ #shareTitle{font-size:24px}
+ #shareList strong{font-size:18px}
+ #shareList small{font-size:12px}
+ #shareList img{width:42px;height:53px}
+ #saveCollection{font-size:13px;padding:8px 12px}
+}
+@media(max-height:440px){#shareCollection[open]{display:block}#shareList{overflow:visible}}
+#headerFavorites{position:relative;display:grid;place-items:center;min-width:44px;min-height:44px;color:#243123}
+#headerFavorites svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.55}
+body[data-page=favorites] #headerFavorites svg{fill:#934d45;stroke:#934d45}
+.saved-count:not([hidden]){position:absolute;top:1px;left:calc(50% + 6px);display:grid;place-items:center;min-width:17px;height:17px;padding:0 4px;background:#984c43;color:white;border-radius:20px;font:600 10px/1 Arial}
+@media(max-width:760px){#headerFavorites{display:none}}
+@media(min-width:761px) and (max-width:870px){
+ .header{padding-inline:2%}
+ .header nav{gap:10px}
+}
