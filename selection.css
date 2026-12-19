@@ -493,3 +493,25 @@ body[data-page=favorites] #headerFavorites svg{fill:#934d45;stroke:#934d45}
  .header{padding-inline:2%}
  .header nav{gap:10px}
 }
+/* Visual selection for 3 × 6 ml */
+#quickBuy #buyTrio:not(:empty){display:block;width:100%;margin:7px 0 0;background:transparent;color:#644924;min-height:44px;font:500 14px/1.35 Arial,sans-serif}
+#buyTrio:empty{display:none}
+#miniChooser .mini-find{display:flex;align-items:center;gap:8px}
+#miniChooser #miniQuery{min-width:0;flex:1}
+#miniChooser #miniLayout:not([hidden]){display:block;flex:none;border:1px solid #dcd5c9;border-radius:10px;padding:0 12px;color:#403827;background:white;min-height:42px;font:13px Arial,sans-serif}
+#miniChooser #miniOptions.photo-grid:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:15px 10px;padding-top:12px;padding-bottom:15px}
+#miniChooser #miniOptions.photo-grid p{grid-column:1/-1}
+#miniChooser #miniOptions.photo-grid button[data-scent]{position:relative;display:flex;flex-direction:column;gap:7px;align-items:stretch;justify-content:flex-start;padding:0;border:0;min-width:0;min-height:auto;overflow-wrap:anywhere}
+#miniChooser .mini-art{display:block;position:relative;background:radial-gradient(ellipse 20% 4% at 51% 84%,#26180991,transparent),linear-gradient(145deg,var(--light,transparent),transparent 65%,var(--edge,transparent)),var(--portrait,#e6dccd);overflow:hidden;border-radius:10px;aspect-ratio:1.24;flex:none}
+#miniChooser .mini-art img{height:100%;width:auto;max-width:none;position:absolute;left:50%;transform:translateX(-50%);clip-path:polygon(43.6% 21.7%,44.4% 21.35%,55.6% 21.35%,56.4% 21.7%,56.4% 36.3%,57.2% 36.7%,57.2% 83.8%,55% 84.4%,45% 84.4%,42.8% 83.8%,42.8% 36.7%,43.6% 36.3%)}
+#miniOptions.photo-grid button[data-scent]:after{position:absolute;right:6px;top:6px;background:#fffdf5f2;color:#253127;font:20px/30px Arial,sans-serif;width:30px;height:30px;text-align:center;border:0}
+#miniOptions.photo-grid button[data-scent][aria-pressed=true]:after{background:#243224;color:white;font-size:16px}
+#miniOptions.photo-grid button[aria-pressed=true] .mini-art{outline:2px solid #263326;outline-offset:1px}
+#miniOptions.photo-grid button strong{font:18px/1.12 Georgia,serif;letter-spacing:-.03em}
+#miniOptions.photo-grid button small{font-size:12px}
+#miniReview .mini-swap .mini-art{width:53px;aspect-ratio:4/5}
+#miniReview .mini-swap .mini-art+span{flex:1;min-width:0;overflow-wrap:anywhere}
+@media(min-width:520px){#miniChooser #miniOptions.photo-grid:not([hidden]){grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:360px){#miniReview .mini-swap .mini-art{width:35px}#miniOptions.photo-grid button strong{font-size:16px}}
+@media(max-height:630px){#miniChooser .mini-art{aspect-ratio:1.65}#quickBuy #buyTrio:not(:empty){margin-top:0;font-size:13px}}
+#miniChooser .mini-art img[data-preview]{clip-path:none;object-fit:contain;max-width:100%}
