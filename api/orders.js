@@ -23,7 +23,7 @@ async function notifyTelegram(order,b,items){
   '🧴 <b>ТОВАРЫ</b>'
  ];
  for(const item of items){
-  const name=perfumeNames[item.id]||item.title;
+  const name=(item.variant==='sample'?'🎁 Подарок · ':'')+(perfumeNames[item.id]||item.title);
   lines.push('• '+telegramEscape(name)+(item.ml?' · '+item.ml+' мл':'')+(item.variant==='travel'?' · Travel / '+telegramEscape(item.color):'')+' × '+item.qty);
   if(item.id==='gift-set'||item.id==='discovery')lines.push('   Состав: '+item.scents.map(id=>telegramEscape(perfumeNames[id]||id)).join(' · '));
   lines.push('   '+rub(item.unit_price*item.qty));
@@ -76,6 +76,7 @@ module.exports=async(req,res)=>{
   const items=[];
   for(const x of b.items){
    if(!x||!Number.isInteger(x.qty)||x.qty<1||x.qty>30)return res.status(400).json({error:'Неверное количество.'});
+   if(x.variant==='sample')return res.status(400).json({error:'Выберите подарки отдельно в корзине.'});
    let price,title,ml,variant='glass',color=null;
    if(x.id==='discovery'){
     if(!Array.isArray(x.scents)||x.scents.length!==3||new Set(x.scents).size!==3||!x.scents.every(id=>typeof id==='string'&&allowed.has(id)))
@@ -92,6 +93,15 @@ module.exports=async(req,res)=>{
    subtotal+=price*x.qty;
    items.push({id:x.id,title,ml,variant,color,qty:x.qty,unit_price:price,...(x.id==='gift-set'||x.id==='discovery'?{scents:x.scents.slice()}: {})});
   }
+  // The largest paid bottle determines the allowance once per order.
+  const tiers={20:1,30:1,50:2,100:3};
+  const limit=Math.max(0,...items.map(x=>tiers[x.ml]||0));
+  const samples=b.samples===undefined?[]:b.samples;
+  if(!Array.isArray(samples)||samples.length>limit||new Set(samples).size!==samples.length||
+     !samples.every(id=>typeof id==='string'&&allowed.has(id))){
+   return res.status(400).json({error:'Проверьте подарки в корзине. Доступно разных ароматов по 6 мл: '+limit+'.'});
+  }
+  for(const id of samples)items.push({id,title:perfumeNames[id],ml:6,variant:'sample',qty:1,unit_price:0});
   if(subtotal>1000000)return res.status(400).json({error:'Слишком большая сумма заказа.'});
   const orderDeliveryFee=items.some(item=>item.ml===100)?0:fee;
   // City courier deliveries use the address field; store the city explicitly.
