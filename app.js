@@ -836,7 +836,11 @@ function setCheckoutStep(next,{scroll=true}={}){
  $('cartReviewCount').textContent='В корзине '+qty+' шт.';
  $('cartReviewShipping').textContent=shipping===0?'Бесплатная доставка':'Доставка · '+rub(shipping);
  $('cartReviewTotal').textContent=rub(subtotal+shipping);
- if(isEnteringDetails)$('checkoutReview').open=!window.matchMedia('(max-width:760px)').matches;
+ if(isEnteringDetails){
+  $('checkoutReview').open=!window.matchMedia('(max-width:760px)').matches;
+  const status=$('siteOrderStatus');
+  if(status.classList.contains('success')){status.textContent='';status.className='checkout-status'}
+ }
  if(scroll&&currentPage()==='cart')window.scrollTo({top:0,behavior:'instant'});
 }
 function cartThumbnail(x){
@@ -856,7 +860,7 @@ function cartRow(x,i){
     <button type="button" data-increase="${i}" aria-label="Увеличить количество ${safe(x.title)}">+</button>
   </div></div></div>`;
 }
-function renderCart(){const quantity=cart.reduce((s,x)=>s+x.qty,0);if(quantity>0)checkoutFreshReceipt=false;const sum=cart.reduce((s,x)=>s+x.qty*x.price,0);const shipping=cartDeliveryFee(cart);$('count').textContent=quantity;$('subtotal').textContent=rub(sum);$('deliveryPrice').textContent=quantity&&shipping===0?'Бесплатно':rub(shipping);$('deliveryChoiceLegend').textContent=shipping===0?'Куда доставить заказ · Бесплатно':'Куда доставить заказ · 250 ₽';$('total').textContent=rub(sum+shipping);$('mobileCartCount').textContent=quantity;$('mobileCartTotal').textContent=rub(sum+shipping);$('mobileCartBar').hidden=true;$('navCartCount').textContent=quantity>99?'99+':quantity;$('navCartCount').hidden=quantity===0;$('clearCart').hidden=quantity===0;$('cartItems').innerHTML=cart.length?cart.map(cartRow).join(''):'<p class="cart-empty-state">Пока пусто. Выберите аромат из коллекции.</p>';
+function renderCart(){const quantity=cart.reduce((s,x)=>s+x.qty,0);if(quantity>0)checkoutFreshReceipt=false;const sum=cart.reduce((s,x)=>s+x.qty*x.price,0);const shipping=cartDeliveryFee(cart);$('count').textContent=quantity;$('subtotal').textContent=rub(sum);$('deliveryPrice').textContent=quantity&&shipping===0?'Бесплатно':rub(shipping);$('deliveryChoiceLegend').textContent=shipping===0?'Доставка · бесплатно':'Доставка · '+rub(shipping);$('total').textContent=rub(sum+shipping);$('mobileCartCount').textContent=quantity;$('mobileCartTotal').textContent=rub(sum+shipping);$('mobileCartBar').hidden=true;$('navCartCount').textContent=quantity>99?'99+':quantity;$('navCartCount').hidden=quantity===0;$('clearCart').hidden=quantity===0;$('cartItems').innerHTML=cart.length?cart.map(cartRow).join(''):'<p class="cart-empty-state">Пока пусто. Выберите аромат из коллекции.</p>';
  renderCheckoutReview();
  renderOrderReceipt();
  renderOrderHistory();
@@ -1516,7 +1520,8 @@ function checkoutProblem(message,id){
   note.className='checkout-field-error';
   note.textContent=message;
   field.insertAdjacentElement('afterend',note);
-  field.focus();
+  field.focus({preventScroll:true});
+  field.scrollIntoView({block:'center',behavior:'instant'});
  }else status.scrollIntoView({behavior:'smooth',block:'nearest'});
  return false;
 }
@@ -1543,18 +1548,41 @@ function buildOrder(){
   const tgDigits=tg.replace(/\D/g,'');
   const tgPhone=/^\+?[\d\s()\-]{10,25}$/.test(tg)&&tgDigits.length>=10&&tgDigits.length<=15;
   if(tg&&!/^@[A-Za-z0-9_]{5,32}$/.test(tg)&&!tgPhone)
-   return checkoutProblem('Введите Telegram @username или телефон от 10 до 15 цифр.','customerTelegramContact');
+   return checkoutProblem('Укажите @username, ссылку на профиль t.me или телефон от 10 до 15 цифр.','customerTelegramContact');
  }
  if(!['whatsapp','telegram'].includes(method))
   return checkoutProblem('Выберите, где удобнее подтвердить заказ.');
  return true;
 }
-checkoutFieldIds.forEach(id=>$(id)?.addEventListener('input',event=>{
- if(event.target.getAttribute('aria-invalid')!=='true')return;
+function clearCorrectedIssue(field){
+ if(field.getAttribute('aria-invalid')!=='true')return;
  clearCheckoutFieldIssue();
  const status=$('siteOrderStatus');
  if(status.classList.contains('error')){status.textContent='';status.className='checkout-status'}
-}));
+}
+function tidyContact(field){
+ const value=field.value.trim();
+ if(field.id==='customerTelegramContact'){
+  const profile=value.match(/^(?:https?:\/\/)?t\.me\/([a-z][a-z0-9_]{4,31})\/?$/i);
+  if(profile){field.value='@'+profile[1];return}
+  if(/^[a-z][a-z0-9_]{4,31}$/i.test(value)){field.value='@'+value;return}
+ }
+ // Preserve every digit, including the national prefix and international numbers.
+ const compact=value.replace(/[\s()\-]/g,'');
+ const parts=compact.match(/^(\+?7|8)(\d{3})(\d{3})(\d{2})(\d{2})$/);
+ if(parts)field.value=parts[1]+' '+parts[2]+' '+parts[3]+'-'+parts[4]+'-'+parts[5];
+}
+for(const id of checkoutFieldIds){
+ const field=$(id);
+ field.addEventListener('input',()=>clearCorrectedIssue(field));
+ if(id==='customerPhone'||id==='customerTelegramContact')field.addEventListener('blur',()=>tidyContact(field));
+ field.addEventListener('keydown',event=>{
+  if(event.key!=='Enter'||event.isComposing)return;
+  event.preventDefault();
+  const next={customerName:'customerPhone',customerPhone:'customerAddress'}[id];
+  if(next)$(next).focus();else field.blur();
+ });
+}
 // Marketplace choices are pickup locations, not stores. Khasavyurt is local courier delivery.
 const deliveryAddressDrafts=new Map();
 let previousDeliveryService;
@@ -1567,25 +1595,25 @@ function syncPickupService(changed=false){
  if(changed){
   deliveryAddressDrafts.set(previousDeliveryService,field.value);
   field.value=deliveryAddressDrafts.get(service)||'';
-  clearCheckoutFieldIssue();
+  clearCorrectedIssue(field);
  }
  previousDeliveryService=service;
- if(label)label.textContent=local?'Адрес доставки по Хасавюрту':'Город и адрес пункта выдачи';
- field.placeholder=local?'Улица, дом, квартира, подъезд':'Город, улица, дом или название ПВЗ';
+ label.textContent=local?'Адрес в Хасавюрте':'Город и адрес ПВЗ '+service;
+ field.placeholder=local?'Улица, дом, квартира':'Город, улица, дом';
  field.setAttribute('autocomplete',local?'street-address':'off');
- if(explanation)explanation.textContent=local
-  ?'Курьерская доставка действует в пределах города Хасавюрт. Мы свяжемся с вами, чтобы согласовать время и детали. Оплата после подтверждения заказа.'
-  :'Заказ оформляется напрямую в YAD. Мы отправим его в выбранный пункт выдачи. Wildberries и Ozon используются только для получения посылки.';
- hint.textContent=local
-  ?'Укажите адрес в Хасавюрте: улицу, дом, квартиру и подъезд (при необходимости). Время доставки согласуем перед отправкой.'
-  :'Укажите адрес ПВЗ '+(service==='Ozon'?'Ozon':'Wildberries')+', куда доставить ваш заказ YAD.';
+ explanation.textContent=local?'Курьер работает в пределах Хасавюрта.':'Заказ оформляет YAD. '+service+' выдаёт посылку.';
+ hint.textContent=local?'Время доставки согласуем с вами.':'Можно указать город и название пункта выдачи.';
 }
 document.querySelectorAll('input[name="deliveryService"]').forEach(input=>
  input.addEventListener('change',()=>syncPickupService(true))
 );
 syncPickupService();
 const contactMethods=[...document.querySelectorAll('input[name="contactMethod"]')];
-function updatePreferredContact(){const method=document.querySelector('input[name="contactMethod"]:checked')?.value;const fields=$('telegramContactFields');if(fields)fields.hidden=method!=='telegram';}
+function updatePreferredContact(){
+ const telegram=document.querySelector('input[name="contactMethod"]:checked')?.value==='telegram';
+ $('telegramContactFields').hidden=!telegram;
+ if(!telegram)clearCorrectedIssue($('customerTelegramContact'));
+}
 contactMethods.forEach(input=>input.addEventListener('change',updatePreferredContact));updatePreferredContact();
 $('checkoutPanel').addEventListener('submit',async event=>{
  event.preventDefault();
@@ -1593,6 +1621,8 @@ $('checkoutPanel').addEventListener('submit',async event=>{
  if(button.disabled)return;
  status.textContent='';status.className='checkout-status';
  clearCheckoutFieldIssue();
+ tidyContact($('customerPhone'));
+ if(!$('telegramContactFields').hidden)tidyContact($('customerTelegramContact'));
  if(!buildOrder())return;
  const method=document.querySelector('input[name="contactMethod"]:checked')?.value;
  const phone=$('customerPhone').value.trim();
@@ -1613,6 +1643,10 @@ $('checkoutPanel').addEventListener('submit',async event=>{
    status:'new',checkedAt:null,savedAt:Date.now()
   };
   saveLastOrder();
+  $('checkoutPanel').reset();
+  deliveryAddressDrafts.clear();
+  $('checkoutOptional').open=false;
+  syncPickupService();updatePreferredContact();
   status.classList.add('success');
   status.textContent='Заявка №'+publicNumber+' отправлена.';
   checkoutFreshReceipt=true;
