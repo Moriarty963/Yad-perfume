@@ -225,10 +225,10 @@
  }
  function open(ids=[],item=null){
   editing=item;
-  autoFill=ids.length===3;
+  autoFill=ids.length>=2;
   const existing=draft();
   selected=item?uniqueIds(item.scents):autoFill?uniqueIds(ids):uniqueIds([...existing,...ids]).slice(0,3);
-  source=!item&&currentPage()==='favorites'&&favorites.length?'loved':'all';
+  source=!autoFill&&!item&&currentPage()==='favorites'&&favorites.length?'loved':'all';
   query.value='';
   renderOptions();
   if(!item&&!autoFill&&selected.length)save(draftKey,selected,true);
@@ -237,6 +237,11 @@
   $('miniHeading').focus({preventScroll:true});
   panel.scrollTop=0;
  }
+ $('pairSet').onclick=()=>{
+  if(comparedScents.length!==2)return;
+  closeCompareDialog();
+  open(comparedScents.slice());
+ };
  function edit(index){
   const item=cart[index];
   if(item?.id==='discovery')open([],item);

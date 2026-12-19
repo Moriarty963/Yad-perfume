@@ -491,10 +491,10 @@ function renderCompareTray(){
  const visible=comparedScents.length>0&&(page==='catalog'||page==='favorites');
  tray.hidden=!visible;
  document.body.classList.toggle('has-compare-tray',visible);
- $('compareTrayCount').textContent=comparedScents.length+'/2';
+ $('compareOpen').textContent=comparedScents.length===1?'Найти пару':'Сравнить';
  $('compareTrayTitle').textContent=comparedScents.length===2?'Два аромата выбраны':'Выберите второй аромат';
  $('compareTrayNames').textContent=comparedScents.map(id=>fragrances.find(f=>f.id===id)?.name||'').filter(Boolean).join(' + ')||'Сравните их ноты и характер';
- $('compareOpen').disabled=comparedScents.length!==2;
+ $('compareOpen').disabled=!comparedScents.length;
  syncCompareButtons();
 }
 function toggleCompareScent(id){
@@ -533,10 +533,46 @@ function renderCompareDialog(){
  }).join('');
  $('compareContent').innerHTML=commonMarkup+'<div class="compare-grid">'+cards+'</div>';
 }
+function showPairView(picking){
+ const first=fragrances.find(f=>f.id===comparedScents[0]);
+ if(!first)return;
+ const content=$('compareContent');
+ $('compareTitle').textContent=picking?'Пара для '+first.name:'Сравнение ароматов';
+ $('pairChange').textContent=picking?(comparedScents.length===2?'Назад к сравнению':'Вернуться к каталогу'):'Заменить второй';
+ $('pairSet').hidden=picking;
+ $('pairSet').textContent='В набор 3 × 6 мл · '+rub(discoveryPrice);
+ document.querySelector('.compare-panel-intro').textContent=picking?
+   'Выберите второй аромат. Выше в списке — совпадения по нотам и семейству.':'Ноты и характер по описаниям каталога YAD.';
+ if(picking){
+  const base=new Set(first.notes.split(' · ').map(foldScent));
+  content.innerHTML=fragrances.filter(f=>!comparedScents.includes(f.id)).map(f=>{
+   const shared=f.notes.split(' · ').filter(n=>base.has(foldScent(n)));
+   const family=f.family===first.family;
+   const rank=shared.length*4+Number(family)*2+Number(f.audience===first.audience);
+   const info=shared.length?'Общее — '+shared.join(', '):family?'То же семейство':fragranceFamilyLabels[f.family];
+   return {f,rank,info};
+  }).sort((a,b)=>b.rank-a.rank).slice(0,6).map(({f,info})=>
+   '<button type="button" class="pair-row" data-pair="'+safe(f.id)+'"><span><strong>'+safe(f.name)+'</strong><small>'+safe(f.notes)+'</small></span><em>'+safe(info||'Другой характер')+'</em><b aria-hidden="true">→</b></button>'
+  ).join('');
+ }else renderCompareDialog();
+ content.scrollTop=0;
+ $('compareClose').focus({preventScroll:true});
+}
+$('pairChange').onclick=()=>{
+ if(comparedScents.length===1)closeCompareDialog();
+ else showPairView(!$('pairSet').hidden);
+};
+$('compareContent').addEventListener('click',e=>{
+ const button=e.target.closest('[data-pair]');
+ if(!button)return;
+ comparedScents[1]=button.dataset.pair;
+ renderCompareTray();
+ showPairView(false);
+});
 function openCompareDialog(){
- if(comparedScents.length!==2)return;
+ if(!comparedScents.length)return;
  focusBeforeCompare=document.activeElement;
- renderCompareDialog();
+ showPairView(comparedScents.length===1);
  $('compareOverlay').hidden=false;
  document.body.classList.add('compare-dialog-open');
  $('compareClose').focus();
