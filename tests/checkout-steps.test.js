@@ -13,13 +13,18 @@ test('two-step checkout keeps cart and customer fields intact and updates delive
  const elements=Object.fromEntries([
   'orderReceipt','cartStepTitle','cartItems','cartActions','cartReviewBar',
   'checkoutPanel','cartReviewCount','cartReviewShipping','cartReviewTotal',
-  'checkoutReview','customerName','orderHistory'
+  'checkoutReview','customerName','orderHistory','glassUpdate','siteOrderStatus'
  ].map(id=>[id,{hidden:false,textContent:'',open:true,value:''}]));
  elements.orderReceipt.hidden=true;
  elements.customerName.value='Покупатель';
+ elements.siteOrderStatus.classList={contains:()=>false};
+ const refreshCalls=[];
  const sandbox={
   cart:[{id:'bibliotheque',ml:20,qty:1,price:1300}],
   document:{body:{dataset:{}}},
+  convertedBottles:false,orderHistory:[],
+  syncSamples:()=>refreshCalls.push('normalize'),
+  renderCheckoutReview:()=>refreshCalls.push('review'),
   $:id=>elements[id],
   rub:value=>value+' ₽',
   cartDeliveryFee:items=>items.length&&items.some(x=>x.ml===100)?0:(items.length?250:0),
@@ -34,6 +39,7 @@ test('two-step checkout keeps cart and customer fields intact and updates delive
  assert.equal(elements.cartReviewTotal.textContent,'1550 ₽');
  assert.equal(elements.cartReviewShipping.textContent,'Доставка · 250 ₽');
  assert.equal(ui.getStep(),'review');
+ assert.deepEqual(refreshCalls,['normalize','review']);
 
  ui.setCheckoutStep('details',{scroll:false});
  assert.equal(elements.cartReviewBar.hidden,true);
@@ -58,7 +64,7 @@ test('two-step checkout keeps cart and customer fields intact and updates delive
  assert.equal(elements.cartItems.hidden,true);
  assert.equal(elements.cartReviewBar.hidden,true);
  assert.equal(elements.checkoutPanel.hidden,true);
- assert.equal(elements.cartStepTitle.textContent,'Последняя заявка','old stored receipt must not be misrepresented as a new order');
+ assert.equal(elements.cartStepTitle.textContent,'Мой заказ','old stored receipt must not be misrepresented as a new order');
 });
 test('checkout remains submitted only via the existing /api/orders validation path',()=>{
  const app=fs.readFileSync(path.join(__dirname,'../app.js'),'utf8');
