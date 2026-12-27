@@ -70,6 +70,9 @@
 [data-scent-art="joy"]{--portrait:var(--studio-scenes) 33.544% 66.456%/416% 416% no-repeat;--light:#f2a6ca80;--edge:#f2a6ca40}
 [data-scent-art="bibliotheque"]{--portrait:var(--botanical) 0.5% 0.5%/322.414% 306.114% no-repeat;--light:#44203a80;--edge:#44203a40}
 
+/* Dedicated Oud Maracujá portrait: passion fruit, oud and saffron. */
+[data-scent-art="oud-maracuja"],[data-hero-detail="oud-maracuja"]{--portrait:url("/assets/oud-maracuja-scene.webp") center center/cover no-repeat;--light:#8b37151c;--edge:#24140f30}
+
 #products .product-art[data-scent-art],
 .yad-editorial-home .market-card-photo[data-scent-art],
 .yad-editorial-home .yad-showcase .editorial-hero-stage[data-hero-detail],
